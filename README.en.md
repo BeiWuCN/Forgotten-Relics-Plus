@@ -10,7 +10,7 @@ Solve research notes with complexity **2–8** to unlock relic recipes and disco
 
 ## Installation
 
-Requires **NeoForge 21.1.250+, Java 21** and these mods:
+Requires **NeoForge 21.1.248+, Java 21** and these mods:
 
 - Thaumaturge 1.1.0+
 - Lithostitched 1.8.0+

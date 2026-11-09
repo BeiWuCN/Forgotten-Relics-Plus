@@ -10,7 +10,7 @@ Forgotten Relics 的 **Minecraft 1.21.1 / NeoForge** 非官方移植版，加入
 
 ## 安装
 
-需要 **NeoForge 21.1.250+、Java 21**，以及以下前置：
+需要 **NeoForge 21.1.248+、Java 21**，以及以下前置：
 
 - Thaumaturge 1.1.0+
 - Lithostitched 1.8.0+
