@@ -10,7 +10,7 @@ Compared with its predecessors, Plus targets **Minecraft 1.21.1 / NeoForge**, in
 
 **Optional JEI:** 19.64.0.455+ is required if installed.
 
-**Requires:** Thaumaturge 1.1.0+, Lithostitched 1.8.0+, Botania and Curios.
+**Requires:** Thaumaturge 1.1.0+, Lithostitched 1.8.0+, [Botania Revived 2.0.4+](https://www.curseforge.com/minecraft/mc-mods/botania-revived) (recommended) or Botania 457-SNAPSHOT, plus Curios. Install exactly one Botania distribution.
 
 ---
 
@@ -26,7 +26,7 @@ Forgotten Relics 的 **Minecraft 1.21.1 / NeoForge** 非官方移植版，加入
 
 **可选 JEI：** 如安装，请使用 19.64.0.455+。
 
-**必需前置：** Thaumaturge 1.1.0+、Lithostitched 1.8.0+、Botania 和 Curios。
+**必需前置：** Thaumaturge 1.1.0+、Lithostitched 1.8.0+、[Botania Revived 2.0.4+](https://www.curseforge.com/minecraft/mc-mods/botania-revived)（推荐）或 Botania 457-SNAPSHOT，以及 Curios。两种 Botania 二选一。
 
 ![Forgotten Relics Plus Research Tree](https://raw.githubusercontent.com/BeiWuCN/Forgotten-Relics-Plus/main/show.png)
 

@@ -1719,16 +1719,24 @@
         "amount": 4
       }
     ],
-    "botania:diluted_ender_essence": [
-      {
-        "aspect": "thaumaturge:aer",
-        "amount": 3
-      },
-      {
-        "aspect": "thaumaturge:alienis",
-        "amount": 2
-      }
-    ],
+    "botania:diluted_ender_essence": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:item_exists",
+          "item": "botania:diluted_ender_essence"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:aer",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:alienis",
+          "amount": 2
+        }
+      ]
+    },
     "botania:manasteel_nugget": [
       {
         "aspect": "thaumaturge:metallum",

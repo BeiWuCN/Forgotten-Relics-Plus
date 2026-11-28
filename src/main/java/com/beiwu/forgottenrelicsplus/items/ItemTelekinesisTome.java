@@ -33,7 +33,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import vazkii.botania.common.entity.GaiaGuardianEntity;
+import com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat;
 
 public class ItemTelekinesisTome extends FRItem implements FRRechargable, IWarpingGear, WeaponAttackBehaviour {
 
@@ -263,7 +263,7 @@ public class ItemTelekinesisTome extends FRItem implements FRRechargable, IWarpi
     }
 
     private static boolean isBlacklistedFromTelekinesis(LivingEntity entity) {
-        return entity instanceof EntityThaumaturgeBoss || entity instanceof GaiaGuardianEntity;
+        return entity instanceof EntityThaumaturgeBoss || BotaniaCompat.backend().isGaiaGuardian(entity);
     }
 
     private static void telekinesisParticles(ServerLevel level, Vec3 center) {

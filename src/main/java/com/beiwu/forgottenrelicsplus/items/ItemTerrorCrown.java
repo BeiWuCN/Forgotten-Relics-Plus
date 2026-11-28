@@ -80,7 +80,7 @@ public class ItemTerrorCrown extends ArmorItem implements ICurioItem, IWarpingGe
             return;
         }
         for (net.minecraft.world.entity.Mob mob : mobs) {
-            vazkii.botania.common.block.block_entity.flower.functional.HeiseiDreamBlockEntity.brainwashEntity(
+            com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat.backend().brainwash(
                     mob, mobs);
         }
     }
@@ -135,7 +135,7 @@ public class ItemTerrorCrown extends ArmorItem implements ICurioItem, IWarpingGe
             return;
         }
         int cost = FRConfig.TERROR_CROWN_MANA_COST.get();
-        if (vazkii.botania.api.mana.ManaItemHandler.instance().requestManaExact(stack, player, cost, true)) {
+        if (com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat.backend().requestMana(stack, player, cost)) {
             stack.setDamageValue(stack.getDamageValue() - 1);
         }
     }

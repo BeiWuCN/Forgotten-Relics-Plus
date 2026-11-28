@@ -14,7 +14,7 @@ Forgotten Relics 的 **Minecraft 1.21.1 / NeoForge** 非官方移植版，加入
 
 - Thaumaturge 1.1.0+
 - Lithostitched 1.8.0+
-- Botania 457-SNAPSHOT+
+- **[Botania Revived 2.0.4+](https://www.curseforge.com/minecraft/mc-mods/botania-revived)**（推荐），或原有的 Botania 457-SNAPSHOT，二选一；不能同时安装
 - Curios 9.0.0+
 
 如安装 JEI，请使用 **19.64.0.455+**；旧版与 Thaumaturge 1.1.0 同用时会在进入世界时崩溃。

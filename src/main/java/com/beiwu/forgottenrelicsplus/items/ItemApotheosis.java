@@ -20,7 +20,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import vazkii.botania.common.handler.BotaniaSounds;
+import com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat;
 
 public class ItemApotheosis extends FRItem implements FRRechargable, IWarpingGear {
 
@@ -156,7 +156,7 @@ public class ItemApotheosis extends FRItem implements FRRechargable, IWarpingGea
                 weapon.getX(),
                 weapon.getY(),
                 weapon.getZ(),
-                BotaniaSounds.TREASURE_WEAPON_SPAWN,
+                BotaniaCompat.backend().weaponSpawn(),
                 SoundSource.PLAYERS,
                 1.0F,
                 1.0F + player.getRandom().nextFloat() * 3.0F);

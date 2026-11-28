@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
-import vazkii.botania.client.core.handler.MiscellaneousModels;
+import com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat;
 
 public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon> {
 
@@ -124,7 +124,7 @@ public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon>
     }
 
     private static BakedModel kingKeyModel(int variety) {
-        BakedModel[] models = MiscellaneousModels.INSTANCE.kingKeyWeaponModels;
+        BakedModel[] models = BotaniaCompat.isRevived() ? RevivedBotaniaModels.weapons() : LegacyBotaniaModels.weapons();
         if (models == null || models.length == 0) {
             return null;
         }

@@ -23,7 +23,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import vazkii.botania.common.handler.BotaniaSounds;
+import com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat;
 
 public class ItemSoulTome extends FRItem implements FRRechargable, IWarpingGear {
 
@@ -206,7 +206,7 @@ public class ItemSoulTome extends FRItem implements FRRechargable, IWarpingGear 
                 source.getX(),
                 source.getY(),
                 source.getZ(),
-                BotaniaSounds.MISSILE,
+                BotaniaCompat.backend().missile(),
                 SoundSource.PLAYERS,
                 2.0F,
                 0.8F + level.random.nextFloat() * 0.2F);

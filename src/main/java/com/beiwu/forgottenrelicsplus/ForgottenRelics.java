@@ -1,6 +1,7 @@
 package com.beiwu.forgottenrelicsplus;
 
 import com.beiwu.forgottenrelicsplus.api.FRRechargable;
+import com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat;
 import com.beiwu.forgottenrelicsplus.config.FRConfig;
 import com.beiwu.forgottenrelicsplus.registry.FRArmorMaterials;
 import com.beiwu.forgottenrelicsplus.registry.FRConditions;
@@ -17,6 +18,7 @@ import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
@@ -35,6 +37,7 @@ public final class ForgottenRelics {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
 
     public ForgottenRelics(IEventBus modBus, ModContainer container) {
+        LOGGER.info("Botania compatibility: {}", BotaniaCompat.isRevived() ? "Botania Revived" : "Botania 457");
         FRItems.register(modBus);
         FRConditions.register(modBus);
         FREntities.register(modBus);
@@ -51,6 +54,7 @@ public final class ForgottenRelics {
 
         modBus.addListener(this::onCommonSetup);
         modBus.addListener(this::onDefaultComponents);
+        modBus.addListener(EventPriority.LOWEST, BotaniaCompat::onRegisterItems);
 
         LOGGER.info("Forgotten Relics Plus 正在加载……");
     }

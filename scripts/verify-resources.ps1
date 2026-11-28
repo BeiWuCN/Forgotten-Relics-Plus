@@ -127,7 +127,12 @@ foreach ($resource in @($entries["${namespace}:omega_core"], $recipes["${namespa
     Require (@($resource['neoforge:conditions'] | Where-Object { $_.type -eq "${namespace}:omega_core_enabled" }).Count -gt 0) 'Missing Omega Core config condition'
 }
 $baseAspects = ReadJson (Join-Path $root 'src/main/resources/data/thaumaturge/data_maps/item/base_aspects.json')
-foreach ($id in $baseAspects['values'].Keys) { if (!$id.StartsWith('#')) { CheckItem $id }; CheckAspects $baseAspects['values'][$id] }
+foreach ($id in $baseAspects['values'].Keys) {
+    if (!$id.StartsWith('#')) { CheckItem $id }
+    $entry = $baseAspects['values'][$id]
+    if ($entry -is [System.Collections.IDictionary] -and $entry.Contains('value')) { $entry = $entry['value'] }
+    CheckAspects $entry
+}
 $visiting = @{}
 $visited = @{}
 function Visit($id) {

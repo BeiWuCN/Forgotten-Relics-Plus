@@ -35,7 +35,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import vazkii.botania.common.handler.BotaniaSounds;
+import com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat;
 
 public class EntityBabylonWeapon extends FRHomingProjectile {
 
@@ -182,7 +182,7 @@ public class EntityBabylonWeapon extends FRHomingProjectile {
             setChargeTicks(getChargeTicks() + 1);
             if (random.nextInt(CHARGE_SOUND_INTERVAL) == 0) {
                 SoundHelper.play(level(), getX(), getY(), getZ(),
-                        BotaniaSounds.TREASURE_WEAPON_SPAWN, SoundSource.PLAYERS, 0.1F,
+                        BotaniaCompat.backend().weaponSpawn(), SoundSource.PLAYERS, 0.1F,
                         1.0F + random.nextFloat() * 3.0F);
             }
         } else {
@@ -233,7 +233,7 @@ public class EntityBabylonWeapon extends FRHomingProjectile {
         setDeltaMovement(motion);
 
         SoundHelper.play(level(), getX(), getY(), getZ(),
-                BotaniaSounds.TREASURE_WEAPON_ATTACK, SoundSource.PLAYERS, 2.0F,
+                BotaniaCompat.backend().weaponAttack(), SoundSource.PLAYERS, 2.0F,
                 0.1F + random.nextFloat() * 3.0F);
     }
 

@@ -39,6 +39,10 @@ jobs:
         run: .\gradlew.bat clean build --console=plain
       - name: Check datagen output
         run: ./scripts/verify-datagen.ps1
+      - name: Game tests with Botania Revived
+        run: .\gradlew.bat -PomegaGameTests runOmegaGameTestServer --console=plain
+      - name: Game tests with Botania 457
+        run: .\gradlew.bat -PomegaGameTests -PbotaniaProvider=legacy runOmegaGameTestServer --console=plain
       - uses: actions/upload-artifact@v4
         if: always()
         with:

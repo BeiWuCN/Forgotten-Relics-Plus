@@ -99,6 +99,16 @@ dependencies {
             add(dependency.configuration, files(artifact))
         }
     }
+    // Both APIs compile into isolated adapters; only one distribution may run (both use mod id "botania").
+    def botaniaProvider = providers.gradleProperty('botaniaProvider').getOrElse('revived')
+    if (!(botaniaProvider in ['revived', 'legacy', 'none'])) {
+        throw new GradleException('botaniaProvider must be revived, legacy or none')
+    }
+    if (botaniaProvider != 'none') {
+        runtimeOnly files(botaniaProvider == 'revived'
+                ? 'libs/Botania-Revived-1.21.1-2.0.4-NeoForge.jar'
+                : 'libs/botania-neoforge-1.21.1-457.jar')
+    }
 }
 
 tasks.register('verifyDependencies') {

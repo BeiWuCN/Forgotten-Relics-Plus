@@ -45,6 +45,6 @@ jobs:
           curseforge-dependencies: |
             thaumaturge(required){curseforge:1628024}
             lithostitched(required){curseforge:936015}
-            botania(required){curseforge:225643}
+            botania-revived(optional){curseforge:1725641}
             curios(required){curseforge:309927}
           fail-mode: fail
