@@ -9,10 +9,10 @@
       "optional": false
     },
     {
-      "file": "Botania-Revived-1.21.1-2.0.4-NeoForge.jar",
-      "sha256": "c9d5a827cbffdbd0c0f9d4ce375ee530f631a68982efdc7dc2a80e034db803b2",
+      "file": "Botania-Revived-1.21.1-3.0.1-NeoForge.jar",
+      "sha256": "e462f9da2b32d9dbad44ad7947c82b032fd3969bd56bc6815ff6d8aa11210bf9",
       "configuration": "compileOnly",
-      "url": "https://edge.forgecdn.net/files/9695/259/Botania-Revived-1.21.1-2.0.4-NeoForge.jar",
+      "url": "https://github.com/Velron-Devs/Botania-Revived/releases/download/v3.0.1-build.27/Botania.Revived-1.21.1-3.0.1-NeoForge.jar",
       "optional": false
     },
     {

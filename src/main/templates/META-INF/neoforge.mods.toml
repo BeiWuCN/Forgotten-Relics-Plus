@@ -37,7 +37,7 @@ side = "BOTH"
 [[dependencies."${mod_id}"]]
 modId = "botania"
 type = "required"
-versionRange = "[2.0.4,3),[457-SNAPSHOT,458)"
+versionRange = "[2.0.4,4),[457-SNAPSHOT,458)"
 ordering = "AFTER"
 side = "BOTH"
 [[dependencies."${mod_id}"]]

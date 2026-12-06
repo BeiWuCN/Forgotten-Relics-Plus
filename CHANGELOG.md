@@ -1,5 +1,23 @@
 # 更新日志
 
+## 1.8.3 — 2026-12-06
+
+### English
+
+- Add support for **Botania Revived 3.0.1**; versions from **2.0.4** upwards remain accepted, as does **Botania 457-SNAPSHOT**.
+- The adapter API used by the relics did not change in 3.0, so no gameplay code needed rework. Every renamed Botania item alias was re-checked against the 3.0.1 registry.
+- The compile adapter and the default development runtime now use Botania Revived 3.0.1.
+
+**Installation:** Install either Botania Revived 3.0.1 or Botania 457-SNAPSHOT, not both.
+
+### 简体中文
+
+- 支持 **Botania Revived 3.0.1**，同时继续兼容 **2.0.4** 及更高的 Revived 版本，以及 **Botania 457-SNAPSHOT**。
+- 3.0 未改动遗物所用的适配器接口，因此玩法代码无需重写；已按 3.0.1 的物品注册表逐项复核全部 Botania 改名物品别名。
+- 编译适配器与默认开发运行依赖更新至 Botania Revived 3.0.1。
+
+**安装说明：** Botania Revived 3.0.1 与 Botania 457-SNAPSHOT 二选一，不要同时安装。
+
 ## 1.8.2 — 2026-11-28
 
 ### English

@@ -14,7 +14,7 @@ Requires **NeoForge 21.1.248+, Java 21** and these mods:
 
 - Thaumaturge 1.1.0+
 - Lithostitched 1.8.0+
-- **[Botania Revived 2.0.4+](https://www.curseforge.com/minecraft/mc-mods/botania-revived)** (recommended), or the existing Botania 457-SNAPSHOT build. Install exactly one.
+- **[Botania Revived 3.0.1+](https://www.curseforge.com/minecraft/mc-mods/botania-revived)** (recommended; 2.0.4 through 3.x all work), or the existing Botania 457-SNAPSHOT build. Install exactly one.
 - Curios 9.0.0+
 
 If JEI is installed, use **19.64.0.455+**. Older versions crash when entering a world with Thaumaturge 1.1.0.

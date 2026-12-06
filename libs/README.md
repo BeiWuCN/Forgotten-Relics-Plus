@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Thaumaturge | 1.1.1，CurseForge 正式发布包 | 编译与运行必需 |
 | Lithostitched | 1.8.0，NeoForge 21.1 | Thaumaturge 运行依赖 |
-| Botania Revived | 2.0.4，公开发布包 | 编译适配器，默认开发运行依赖 |
+| Botania Revived | 3.0.1，公开发布包 | 编译适配器，默认开发运行依赖 |
 | Botania | 457，本地现有构件 | 仅编译旧版适配器，开发运行可切换 |
 | Curios | 9.5.1+1.21.1 | 编译与运行必需 |
 | TerraBlender | 4.1.0.8 | 可选开发依赖，新版 Thaumaturge 已不再要求 |
@@ -28,7 +28,9 @@ GitHub Actions 使用仓库 secret `DEPS_BASE_URL` 获取无公开下载地址�
 
 ## Botania 双版本兼容
 
-玩家安装 Botania Revived 2.0.4+（推荐）或原来的 Botania 457-SNAPSHOT 中任意一种即可。两者共用 `botania` 模组 ID，不能同时安装。加载器仅在没有任何一种时报告缺少 `botania` 前置；不兼容的旧版本会单独报告版本要求。
+玩家安装 Botania Revived 2.0.4 至 3.x 中任意一个版本（推荐 3.0.1）或原来的 Botania 457-SNAPSHOT 即可。两者共用 `botania` 模组 ID，不能同时安装。加载器仅在没有任何一种时报告缺少 `botania` 前置；不兼容的旧版本会单独报告版本要求。
+
+Revived 3.0 没有改动遗物适配器所用的接口，编译目标定为 3.0.1，模组声明的版本范围放宽到 `[2.0.4,4)`，2.0.4 与 3.0.x 都可运行。3.0.1 的 jar 取自官方 GitHub Release `v3.0.1-build.27`，锁定文件名为 `Botania-Revived-1.21.1-3.0.1-NeoForge.jar`，SHA-256 为 `e462f9da2b32d9dbad44ad7947c82b032fd3969bd56bc6815ff6d8aa11210bf9`，下载地址写在锁定清单里，依赖脚本可直接获取。
 
 构建需要两份 jar 来编译彼此隔离的适配器，不会将依赖打包。默认开发运行只加载 Revived；加 `-PbotaniaProvider=legacy` 测试 457，加 `-PbotaniaProvider=none` 验证缺少前置提示。Revived 可由依赖脚本公开下载，457 编译依赖仍需本地提供。
 
