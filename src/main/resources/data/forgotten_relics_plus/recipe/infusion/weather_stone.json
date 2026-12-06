@@ -7,24 +7,24 @@
     { "aspect": "thaumaturge:permutatio", "amount": 30 },
     { "aspect": "thaumaturge:potentia", "amount": 75 }
   ],
-  "catalyst": { "item": "thaumaturge:stone_arcane" },
+  "catalyst": "thaumaturge:stone_arcane",
   "components": [
-    { "item": "botania:gaia_spirit" },
-    { "item": "minecraft:ghast_tear" },
-    { "item": "botania:rune_of_air" },
+    "botania:gaia_spirit",
+    "minecraft:ghast_tear",
+    "botania:rune_of_air",
     {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "items": "thaumaturge:celestial_notes",
       "components": { "thaumaturge:celestial_body": "sun" }
     },
-    { "tag": "thaumaturge:nitors" },
+    "#thaumaturge:nitors",
     {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "items": "thaumaturge:celestial_notes",
       "components": { "thaumaturge:celestial_body": "moon_1" }
     },
-    { "item": "botania:rune_of_air" },
-    { "item": "minecraft:ghast_tear" }
+    "botania:rune_of_air",
+    "minecraft:ghast_tear"
   ],
   "instability": 4,
   "research": { "entry": "forgotten_relics_plus:weather_stone" },

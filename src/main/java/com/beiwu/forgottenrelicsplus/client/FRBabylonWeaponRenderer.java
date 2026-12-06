@@ -133,7 +133,8 @@ public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon,
                 .setColor(1.0F, 1.0F, 1.0F, alpha)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightCoordsUtil.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT)
+                .setNormal(pose, 0.0F, 0.0F, 1.0F);
     }
 
     private static BlockStateModelPart kingKeyModel(int variety) {
@@ -163,7 +164,8 @@ public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon,
                 .setColor(1.0F, 0.90F, 0.45F, 1.0F)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightCoordsUtil.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT)
+                .setNormal(pose, 0.0F, 0.0F, 1.0F);
     }
 
     public static class State extends EntityRenderState {

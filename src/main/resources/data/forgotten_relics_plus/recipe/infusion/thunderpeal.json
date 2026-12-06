@@ -22,34 +22,16 @@
       "amount": 16
     }
   ],
-  "catalyst": {
-    "item": "minecraft:writable_book"
-  },
+  "catalyst": "minecraft:writable_book",
   "components": [
-    {
-      "item": "thaumaturge:primal_charm"
-    },
-    {
-      "item": "botania:pixie_dust"
-    },
-    {
-      "item": "botania:mana_pearl"
-    },
-    {
-      "item": "thaumaturge:salis_mundus"
-    },
-    {
-      "item": "thaumaturge:focus_2"
-    },
-    {
-      "item": "thaumaturge:salis_mundus"
-    },
-    {
-      "item": "botania:mana_pearl"
-    },
-    {
-      "item": "botania:pixie_dust"
-    }
+    "thaumaturge:primal_charm",
+    "botania:pixie_dust",
+    "botania:mana_pearl",
+    "thaumaturge:salis_mundus",
+    "thaumaturge:focus_2",
+    "thaumaturge:salis_mundus",
+    "botania:mana_pearl",
+    "botania:pixie_dust"
   ],
   "instability": 4,
   "research": {

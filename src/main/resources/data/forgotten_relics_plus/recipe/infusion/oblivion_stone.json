@@ -7,16 +7,16 @@
     { "aspect": "thaumaturge:permutatio", "amount": 8 },
     { "aspect": "thaumaturge:praecantatio", "amount": 8 }
   ],
-  "catalyst": { "item": "thaumaturge:eldritch_stone" },
+  "catalyst": "thaumaturge:eldritch_stone",
   "components": [
-    { "item": "minecraft:ender_eye" },
-    { "item": "thaumaturge:void_seed" },
-    { "item": "thaumaturge:ingot_void" },
-    { "item": "thaumaturge:void_seed" },
-    { "tag": "thaumaturge:nitors" },
-    { "item": "thaumaturge:void_seed" },
-    { "item": "thaumaturge:ingot_void" },
-    { "item": "thaumaturge:void_seed" }
+    "minecraft:ender_eye",
+    "thaumaturge:void_seed",
+    "thaumaturge:ingot_void",
+    "thaumaturge:void_seed",
+    "#thaumaturge:nitors",
+    "thaumaturge:void_seed",
+    "thaumaturge:ingot_void",
+    "thaumaturge:void_seed"
   ],
   "instability": 4,
   "research": { "entry": "forgotten_relics_plus:oblivion_stone" },

@@ -7,16 +7,16 @@
     { "aspect": "thaumaturge:perditio", "amount": 100 },
     { "aspect": "thaumaturge:vacuos", "amount": 50 }
   ],
-  "catalyst": { "item": "minecraft:skeleton_skull" },
+  "catalyst": "minecraft:skeleton_skull",
   "components": [
-    { "item": "thaumaturge:void_seed" },
-    { "item": "minecraft:wither_skeleton_skull" },
-    { "item": "botania:gaia_spirit" },
-    { "tag": "thaumaturge:nitors" },
-    { "item": "minecraft:soul_lantern" },
-    { "tag": "thaumaturge:nitors" },
-    { "item": "botania:gaia_spirit" },
-    { "item": "minecraft:wither_skeleton_skull" }
+    "thaumaturge:void_seed",
+    "minecraft:wither_skeleton_skull",
+    "botania:gaia_spirit",
+    "#thaumaturge:nitors",
+    "minecraft:soul_lantern",
+    "#thaumaturge:nitors",
+    "botania:gaia_spirit",
+    "minecraft:wither_skeleton_skull"
   ],
   "instability": 7,
   "research": { "entry": "forgotten_relics_plus:ghastly_skull" },

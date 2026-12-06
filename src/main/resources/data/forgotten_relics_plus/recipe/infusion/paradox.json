@@ -12,16 +12,16 @@
     { "aspect": "thaumaturge:praecantatio", "amount": 24 },
     { "aspect": "thaumaturge:permutatio", "amount": 36 }
   ],
-  "catalyst": { "item": "thaumaturge:void_sword" },
+  "catalyst": "thaumaturge:void_sword",
   "components": [
-    { "item": "forgotten_relics_plus:chaos_core" },
-    { "item": "thaumaturge:crystal_aer" },
-    { "item": "thaumaturge:crystal_ignis" },
-    { "item": "thaumaturge:crystal_aqua" },
-    { "item": "thaumaturge:primordial_pearl" },
-    { "item": "thaumaturge:crystal_terra" },
-    { "item": "thaumaturge:crystal_ordo" },
-    { "item": "thaumaturge:crystal_perditio" }
+    "forgotten_relics_plus:chaos_core",
+    "thaumaturge:crystal_aer",
+    "thaumaturge:crystal_ignis",
+    "thaumaturge:crystal_aqua",
+    "thaumaturge:primordial_pearl",
+    "thaumaturge:crystal_terra",
+    "thaumaturge:crystal_ordo",
+    "thaumaturge:crystal_perditio"
   ],
   "instability": 32,
   "research": { "entry": "forgotten_relics_plus:paradox" },

@@ -22,40 +22,18 @@
       "amount": 24
     }
   ],
-  "catalyst": {
-    "item": "minecraft:writable_book"
-  },
+  "catalyst": "minecraft:writable_book",
   "components": [
-    {
-      "item": "thaumaturge:primal_charm"
-    },
-    {
-      "item": "botania:elementium_ingot"
-    },
-    {
-      "item": "minecraft:ender_pearl"
-    },
-    {
-      "item": "botania:pure_ender_essence"
-    },
-    {
-      "item": "thaumaturge:salis_mundus"
-    },
-    {
-      "item": "thaumaturge:focus_2"
-    },
-    {
-      "item": "thaumaturge:salis_mundus"
-    },
-    {
-      "item": "botania:pure_ender_essence"
-    },
-    {
-      "item": "minecraft:ender_pearl"
-    },
-    {
-      "item": "botania:elementium_ingot"
-    }
+    "thaumaturge:primal_charm",
+    "botania:elementium_ingot",
+    "minecraft:ender_pearl",
+    "botania:pure_ender_essence",
+    "thaumaturge:salis_mundus",
+    "thaumaturge:focus_2",
+    "thaumaturge:salis_mundus",
+    "botania:pure_ender_essence",
+    "minecraft:ender_pearl",
+    "botania:elementium_ingot"
   ],
   "instability": 5,
   "research": {

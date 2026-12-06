@@ -7,16 +7,16 @@
     { "aspect": "thaumaturge:tenebrae", "amount": 75 },
     { "aspect": "thaumaturge:praemunio", "amount": 30 }
   ],
-  "catalyst": { "item": "thaumaturge:ring_mundane" },
+  "catalyst": "thaumaturge:ring_mundane",
   "components": [
-    { "item": "minecraft:ender_eye" },
-    { "item": "botania:pure_ender_essence" },
-    { "item": "thaumaturge:void_seed" },
-    { "item": "thaumaturge:salis_mundus" },
-    { "tag": "c:gems/emerald" },
-    { "item": "thaumaturge:salis_mundus" },
-    { "item": "thaumaturge:void_seed" },
-    { "item": "botania:pure_ender_essence" }
+    "minecraft:ender_eye",
+    "botania:pure_ender_essence",
+    "thaumaturge:void_seed",
+    "thaumaturge:salis_mundus",
+    "#c:gems/emerald",
+    "thaumaturge:salis_mundus",
+    "thaumaturge:void_seed",
+    "botania:pure_ender_essence"
   ],
   "instability": 4,
   "research": { "entry": "forgotten_relics_plus:ring_of_superposition" },

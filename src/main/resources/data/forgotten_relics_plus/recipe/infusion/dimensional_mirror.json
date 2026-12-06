@@ -7,16 +7,16 @@
     { "aspect": "thaumaturge:vacuos", "amount": 200 },
     { "aspect": "thaumaturge:alienis", "amount": 10 }
   ],
-  "catalyst": { "item": "thaumaturge:hand_mirror" },
+  "catalyst": "thaumaturge:hand_mirror",
   "components": [
-    { "item": "botania:gaia_spirit" },
-    { "item": "minecraft:glowstone" },
-    { "item": "botania:dragonstone" },
-    { "item": "botania:pure_ender_essence" },
-    { "item": "thaumaturge:focus_2" },
-    { "item": "botania:pure_ender_essence" },
-    { "item": "botania:dragonstone" },
-    { "item": "minecraft:glowstone" }
+    "botania:gaia_spirit",
+    "minecraft:glowstone",
+    "botania:dragonstone",
+    "botania:pure_ender_essence",
+    "thaumaturge:focus_2",
+    "botania:pure_ender_essence",
+    "botania:dragonstone",
+    "minecraft:glowstone"
   ],
   "instability": 6,
   "research": { "entry": "forgotten_relics_plus:dimensional_mirror" },

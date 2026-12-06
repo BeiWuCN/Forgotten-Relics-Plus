@@ -7,21 +7,21 @@
     { "aspect": "thaumaturge:praecantatio", "amount": 30 },
     { "aspect": "thaumaturge:metallum", "amount": 20 }
   ],
-  "catalyst": { "item": "thaumaturge:girdle_mundane" },
+  "catalyst": "thaumaturge:girdle_mundane",
   "components": [
-    { "item": "botania:dragonstone" },
+    "botania:dragonstone",
     {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "items": "minecraft:potion",
       "components": { "minecraft:potion_contents": { "potion": "minecraft:strong_healing" } }
     },
-    { "tag": "c:ingots/gold" },
-    { "item": "thaumaturge:fabric" },
-    { "item": "botania:gaia_spirit" },
-    { "item": "thaumaturge:fabric" },
-    { "tag": "c:ingots/gold" },
+    "#c:ingots/gold",
+    "thaumaturge:fabric",
+    "botania:gaia_spirit",
+    "thaumaturge:fabric",
+    "#c:ingots/gold",
     {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "items": "minecraft:potion",
       "components": { "minecraft:potion_contents": { "potion": "minecraft:strong_healing" } }
     }

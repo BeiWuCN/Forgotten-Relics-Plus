@@ -207,7 +207,8 @@ public class FROrbRenderer<T extends Entity> extends EntityRenderer<T, FROrbRend
                 .setColor(r, g, b, a)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(FULL_BRIGHT);
+                .setLight(FULL_BRIGHT)
+                .setNormal(pose, 0.0F, 0.0F, 1.0F);
     }
 
     public static class State extends EntityRenderState {

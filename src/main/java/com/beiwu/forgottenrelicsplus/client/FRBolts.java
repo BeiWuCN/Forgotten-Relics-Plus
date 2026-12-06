@@ -226,7 +226,8 @@ public final class FRBolts {
                     .setUv(u, v)
                     .setColor(red, green, blue, alpha)
                     .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(LightCoordsUtil.FULL_BRIGHT);
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
+                    .setNormal(0.0F, 0.0F, 1.0F);
         }
     }
 }

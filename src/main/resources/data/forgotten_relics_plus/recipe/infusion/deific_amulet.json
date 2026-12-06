@@ -8,16 +8,16 @@
     { "aspect": "thaumaturge:victus", "amount": 30 },
     { "aspect": "thaumaturge:permutatio", "amount": 20 }
   ],
-  "catalyst": { "item": "thaumaturge:amulet_fancy" },
+  "catalyst": "thaumaturge:amulet_fancy",
   "components": [
-    { "item": "botania:pyroclast_pendant" },
-    { "item": "botania:gaia_spirit" },
-    { "item": "botania:pixie_dust" },
-    { "item": "botania:gaia_spirit" },
-    { "item": "thaumaturge:vis_resonator" },
-    { "item": "botania:gaia_spirit" },
-    { "item": "botania:pixie_dust" },
-    { "item": "botania:gaia_spirit" }
+    "botania:pyroclast_pendant",
+    "botania:gaia_spirit",
+    "botania:pixie_dust",
+    "botania:gaia_spirit",
+    "thaumaturge:vis_resonator",
+    "botania:gaia_spirit",
+    "botania:pixie_dust",
+    "botania:gaia_spirit"
   ],
   "instability": 4,
   "research": { "entry": "forgotten_relics_plus:deific_amulet" },

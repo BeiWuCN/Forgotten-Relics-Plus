@@ -11,14 +11,14 @@
     { "aspect": "thaumaturge:spiritus", "amount": 48 },
     { "aspect": "thaumaturge:tenebrae", "amount": 45 }
   ],
-  "catalyst": { "item": "minecraft:writable_book" },
+  "catalyst": "minecraft:writable_book",
   "components": [
-    { "tag": "thaumaturge:nitors" },
-    { "tag": "c:ingots/gold" },
-    { "item": "minecraft:nether_star" },
-    { "item": "thaumaturge:primordial_pearl" },
-    { "item": "minecraft:nether_star" },
-    { "tag": "c:ingots/gold" }
+    "#thaumaturge:nitors",
+    "#c:ingots/gold",
+    "minecraft:nether_star",
+    "thaumaturge:primordial_pearl",
+    "minecraft:nether_star",
+    "#c:ingots/gold"
   ],
   "instability": 24,
   "research": { "entry": "forgotten_relics_plus:false_justice" },

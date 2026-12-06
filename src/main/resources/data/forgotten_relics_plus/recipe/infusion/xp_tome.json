@@ -6,16 +6,16 @@
     { "aspect": "thaumaturge:permutatio", "amount": 30 },
     { "aspect": "thaumaturge:praecantatio", "amount": 100 }
   ],
-  "catalyst": { "item": "minecraft:writable_book" },
+  "catalyst": "minecraft:writable_book",
   "components": [
-    { "item": "thaumaturge:jar_brain" },
-    { "item": "thaumaturge:salis_mundus" },
-    { "item": "thaumaturge:amber" },
-    { "item": "thaumaturge:salis_mundus" },
-    { "tag": "thaumaturge:nitors" },
-    { "item": "thaumaturge:salis_mundus" },
-    { "item": "thaumaturge:amber" },
-    { "item": "thaumaturge:salis_mundus" }
+    "thaumaturge:jar_brain",
+    "thaumaturge:salis_mundus",
+    "thaumaturge:amber",
+    "thaumaturge:salis_mundus",
+    "#thaumaturge:nitors",
+    "thaumaturge:salis_mundus",
+    "thaumaturge:amber",
+    "thaumaturge:salis_mundus"
   ],
   "instability": 4,
   "research": { "entry": "forgotten_relics_plus:experience_tome" },

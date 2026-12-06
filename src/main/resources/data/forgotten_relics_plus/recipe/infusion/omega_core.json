@@ -55,58 +55,24 @@
       "amount": 192
     }
   ],
-  "catalyst": {
-    "item": "avaritia:enhancement_core"
-  },
+  "catalyst": "avaritia:enhancement_core",
   "components": [
-    {
-      "item": "forgotten_relics_plus:soul_tome"
-    },
-    {
-      "item": "avaritia:infinity_umbrella"
-    },
-    {
-      "item": "thaumaturge:primordial_pearl"
-    },
-    {
-      "item": "botania:gaia_ingot"
-    },
-    {
-      "item": "avaritia:infinity_totem"
-    },
-    {
-      "item": "avaritia:crystal_matrix_ingot"
-    },
-    {
-      "item": "thaumaturge:primordial_pearl"
-    },
-    {
-      "item": "avaritia:full_matter_cluster"
-    },
-    {
-      "item": "forgotten_relics_plus:tome_of_broken_fates"
-    },
-    {
-      "item": "avaritia:infinity_catalyst"
-    },
-    {
-      "item": "thaumaturge:primordial_pearl"
-    },
-    {
-      "item": "avaritia:infinity_ingot"
-    },
-    {
-      "item": "thaumaturge:jar_node"
-    },
-    {
-      "item": "botania:terrasteel_ingot"
-    },
-    {
-      "item": "thaumaturge:primordial_pearl"
-    },
-    {
-      "item": "avaritia:infinity_shield"
-    }
+    "forgotten_relics_plus:soul_tome",
+    "avaritia:infinity_umbrella",
+    "thaumaturge:primordial_pearl",
+    "botania:gaia_ingot",
+    "avaritia:infinity_totem",
+    "avaritia:crystal_matrix_ingot",
+    "thaumaturge:primordial_pearl",
+    "avaritia:full_matter_cluster",
+    "forgotten_relics_plus:tome_of_broken_fates",
+    "avaritia:infinity_catalyst",
+    "thaumaturge:primordial_pearl",
+    "avaritia:infinity_ingot",
+    "thaumaturge:jar_node",
+    "botania:terrasteel_ingot",
+    "thaumaturge:primordial_pearl",
+    "avaritia:infinity_shield"
   ],
   "instability": 64,
   "result": {

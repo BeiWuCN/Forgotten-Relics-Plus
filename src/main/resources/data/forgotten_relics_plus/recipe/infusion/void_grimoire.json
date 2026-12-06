@@ -10,16 +10,16 @@
     { "aspect": "thaumaturge:permutatio", "amount": 16 },
     { "aspect": "thaumaturge:perditio", "amount": 20 }
   ],
-  "catalyst": { "item": "forgotten_relics_plus:edict_of_banishment" },
+  "catalyst": "forgotten_relics_plus:edict_of_banishment",
   "components": [
-    { "item": "botania:gaia_spirit" },
-    { "item": "thaumaturge:void_seed" },
-    { "item": "thaumaturge:curio_knowledge" },
-    { "item": "thaumaturge:void_seed" },
-    { "item": "thaumaturge:eldritch_eye" },
-    { "item": "thaumaturge:void_seed" },
-    { "item": "thaumaturge:curio_knowledge" },
-    { "item": "thaumaturge:void_seed" }
+    "botania:gaia_spirit",
+    "thaumaturge:void_seed",
+    "thaumaturge:curio_knowledge",
+    "thaumaturge:void_seed",
+    "thaumaturge:eldritch_eye",
+    "thaumaturge:void_seed",
+    "thaumaturge:curio_knowledge",
+    "thaumaturge:void_seed"
   ],
   "instability": 10,
   "research": { "entry": "forgotten_relics_plus:void_grimoire" },

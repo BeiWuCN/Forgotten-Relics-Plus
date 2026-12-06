@@ -1720,12 +1720,6 @@
       }
     ],
     "botania:diluted_ender_essence": {
-      "neoforge:conditions": [
-        {
-          "type": "neoforge:item_exists",
-          "item": "botania:diluted_ender_essence"
-        }
-      ],
       "value": [
         {
           "aspect": "thaumaturge:aer",

@@ -7,16 +7,16 @@
     { "aspect": "thaumaturge:permutatio", "amount": 8 },
     { "aspect": "thaumaturge:vacuos", "amount": 8 }
   ],
-  "catalyst": { "item": "thaumaturge:ring_mundane" },
+  "catalyst": "thaumaturge:ring_mundane",
   "components": [
-    { "item": "botania:dragonstone" },
-    { "item": "thaumaturge:salis_mundus" },
-    { "item": "botania:elementium_ingot" },
-    { "item": "thaumaturge:salis_mundus" },
-    { "item": "botania:gaia_spirit" },
-    { "item": "thaumaturge:salis_mundus" },
-    { "item": "botania:elementium_ingot" },
-    { "item": "thaumaturge:salis_mundus" }
+    "botania:dragonstone",
+    "thaumaturge:salis_mundus",
+    "botania:elementium_ingot",
+    "thaumaturge:salis_mundus",
+    "botania:gaia_spirit",
+    "thaumaturge:salis_mundus",
+    "botania:elementium_ingot",
+    "thaumaturge:salis_mundus"
   ],
   "instability": 2,
   "research": { "entry": "forgotten_relics_plus:ring_of_discord" },

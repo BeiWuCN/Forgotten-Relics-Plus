@@ -7,16 +7,16 @@
     { "aspect": "thaumaturge:praecantatio", "amount": 100 },
     { "aspect": "thaumaturge:vitreus", "amount": 200 }
   ],
-  "catalyst": { "item": "botania:dragonstone" },
+  "catalyst": "botania:dragonstone",
   "components": [
-    { "item": "thaumaturge:vis_resonator" },
-    { "tag": "c:ingots/gold" },
-    { "item": "botania:gaia_spirit" },
-    { "tag": "thaumaturge:nitors" },
-    { "item": "minecraft:enchanted_golden_apple" },
-    { "tag": "thaumaturge:nitors" },
-    { "item": "botania:gaia_spirit" },
-    { "tag": "c:ingots/gold" }
+    "thaumaturge:vis_resonator",
+    "#c:ingots/gold",
+    "botania:gaia_spirit",
+    "#thaumaturge:nitors",
+    "minecraft:enchanted_golden_apple",
+    "#thaumaturge:nitors",
+    "botania:gaia_spirit",
+    "#c:ingots/gold"
   ],
   "instability": 8,
   "research": { "entry": "forgotten_relics_plus:shiny_stone" },

@@ -42,46 +42,20 @@
       "amount": 40
     }
   ],
-  "catalyst": {
-    "item": "minecraft:writable_book"
-  },
+  "catalyst": "minecraft:writable_book",
   "components": [
-    {
-      "item": "thaumaturge:focus_2"
-    },
-    {
-      "item": "thaumaturge:salis_mundus"
-    },
-    {
-      "item": "botania:elementium_ingot"
-    },
-    {
-      "item": "thaumaturge:focus_2"
-    },
-    {
-      "item": "botania:gaia_spirit"
-    },
-    {
-      "item": "thaumaturge:salis_mundus"
-    },
-    {
-      "item": "thaumaturge:focus_2"
-    },
-    {
-      "item": "thaumaturge:salis_mundus"
-    },
-    {
-      "item": "botania:gaia_spirit"
-    },
-    {
-      "item": "thaumaturge:focus_2"
-    },
-    {
-      "item": "botania:elementium_ingot"
-    },
-    {
-      "item": "thaumaturge:salis_mundus"
-    }
+    "thaumaturge:focus_2",
+    "thaumaturge:salis_mundus",
+    "botania:elementium_ingot",
+    "thaumaturge:focus_2",
+    "botania:gaia_spirit",
+    "thaumaturge:salis_mundus",
+    "thaumaturge:focus_2",
+    "thaumaturge:salis_mundus",
+    "botania:gaia_spirit",
+    "thaumaturge:focus_2",
+    "botania:elementium_ingot",
+    "thaumaturge:salis_mundus"
   ],
   "instability": 12,
   "research": {

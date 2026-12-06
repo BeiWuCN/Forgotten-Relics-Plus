@@ -9,16 +9,16 @@
     { "aspect": "thaumaturge:praecantatio", "amount": 125 },
     { "aspect": "thaumaturge:ignis", "amount": 200 }
   ],
-  "catalyst": { "item": "botania:tainted_blood_pendant" },
+  "catalyst": "botania:tainted_blood_pendant",
   "components": [
-    { "item": "minecraft:nether_star" },
-    { "item": "minecraft:blaze_powder" },
-    { "item": "thaumaturge:ingot_void" },
-    { "item": "minecraft:blaze_powder" },
-    { "item": "thaumaturge:voidseer_charm" },
-    { "item": "minecraft:blaze_powder" },
-    { "item": "thaumaturge:ingot_void" },
-    { "item": "minecraft:blaze_powder" }
+    "minecraft:nether_star",
+    "minecraft:blaze_powder",
+    "thaumaturge:ingot_void",
+    "minecraft:blaze_powder",
+    "thaumaturge:voidseer_charm",
+    "minecraft:blaze_powder",
+    "thaumaturge:ingot_void",
+    "minecraft:blaze_powder"
   ],
   "instability": 16,
   "research": { "entry": "forgotten_relics_plus:oblivion_amulet" },
