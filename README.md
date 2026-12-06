@@ -6,7 +6,7 @@ Forgotten Relics 的 **Minecraft 1.21.1 / NeoForge** 非官方移植版，加入
 
 解开复杂度为 **2～8** 的研究笔记，逐步解锁遗物配方，体验传送、念力、防护与天气控制等能力。欧米伽之核研究与配方需要安装 **Re:Avaritia**，并启用 `omega_core.enabled`（默认开启）。在 `config/forgotten_relics_plus-common.toml` 中设为 `false` 可隐藏研究并移除配方，修改后需重启。
 
-![研究树](show.png)
+![研究树](show.jpg)
 
 ## 安装
 

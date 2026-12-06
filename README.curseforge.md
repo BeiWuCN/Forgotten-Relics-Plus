@@ -28,6 +28,6 @@ Forgotten Relics 的 **Minecraft 1.21.1 / NeoForge** 非官方移植版，加入
 
 **必需前置：** Thaumaturge 1.1.0+、Lithostitched 1.8.0+、[Botania Revived 3.0.1+](https://www.curseforge.com/minecraft/mc-mods/botania-revived)（推荐；2.0.4 至 3.x 均可运行）或 Botania 457-SNAPSHOT，以及 Curios。两种 Botania 二选一。
 
-![Forgotten Relics Plus Research Tree](https://raw.githubusercontent.com/BeiWuCN/Forgotten-Relics-Plus/main/show.png)
+![Forgotten Relics Plus Research Tree](https://raw.githubusercontent.com/BeiWuCN/Forgotten-Relics-Plus/main/show.jpg)
 
 [Source / 源码](https://github.com/BeiWuCN/Forgotten-Relics-Plus) · [Issues / 问题反馈](https://github.com/BeiWuCN/Forgotten-Relics-Plus/issues)

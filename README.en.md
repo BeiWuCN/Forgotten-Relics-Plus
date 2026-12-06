@@ -6,7 +6,7 @@ An unofficial **Minecraft 1.21.1 / NeoForge** port of Forgotten Relics, bringing
 
 Solve research notes with complexity **2–8** to unlock relic recipes and discover teleportation, telekinesis, protection and weather control. **Omega Core** research and crafting require **Re:Avaritia** and `omega_core.enabled` (enabled by default). Set it to `false` in `config/forgotten_relics_plus-common.toml` to hide the research and remove its recipe; restart after changing it.
 
-![Research tree](show.png)
+![Research tree](show.jpg)
 
 ## Installation
 
