@@ -16,6 +16,13 @@
       "optional": false
     },
     {
+      "file": "Re-Avaritia-neoforge-1.21.1-1.4.4-release.jar",
+      "sha256": "21401ed75d9811ef92f6f06d397eff7bcf1ccc4807fe787ecbf0d3c6a6ffd693",
+      "configuration": "runtimeOnly",
+      "url": "https://cdn.modrinth.com/data/QeB3NRC5/versions/RN6Eu9Y3/Re-Avaritia-neoforge-1.21.1-1.4.4-release.jar",
+      "optional": true
+    },
+    {
       "file": "curios-neoforge-9.5.1+1.21.1.jar",
       "sha256": "a45df2125c26219974aba7507ffc9afe7b83acc941a386af3faacb1cc0056fde",
       "configuration": "implementation",
