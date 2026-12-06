@@ -5,9 +5,12 @@ $repository = if ($env:GITHUB_REPOSITORY) { $env:GITHUB_REPOSITORY } else { 'Bei
 $release = gh release view $tag --repo $repository --json assets,body,name,isDraft,isPrerelease | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or $release.isDraft) { throw 'Only published releases can be synced' }
 $version = $tag.Substring(1)
-$filename = "forgotten_relics_plus-1.21.1-neoforge-$version.jar"
-$assets = @($release.assets | Where-Object name -eq $filename)
+$pattern = '^forgotten_relics_plus-(\d+\.\d+(?:\.\d+)?)-neoforge-' + [regex]::Escape($version) + '\.jar$'
+$assets = @($release.assets | Where-Object { $_.name -match $pattern -and $_.name -notmatch '-sources\.jar$' })
 if ($assets.Count -ne 1 -or $assets[0].state -ne 'uploaded') { throw 'Expected one uploaded release mod JAR' }
+$filename = $assets[0].name
+$gameVersion = [regex]::Match($filename, $pattern).Groups[1].Value
+$java = if ($gameVersion -match '^26\.') { '25' } else { '21' }
 $destination = 'build/curseforge'
 New-Item -ItemType Directory -Path $destination -Force | Out-Null
 gh release download $tag --repo $repository --pattern $filename --dir $destination --clobber
@@ -22,11 +25,14 @@ try {
     try { $metadata = $reader.ReadToEnd() } finally { $reader.Dispose() }
     if ($metadata -notmatch ('(?m)^version\s*=\s*"' + [regex]::Escape($version) + '"') -or
         $metadata -notmatch '(?m)^modId\s*=\s*"forgotten_relics_plus"') { throw 'Release metadata mismatch' }
-} finally { $archive.Dispose() }
+} finally {
+    $archive.Dispose()
+}
+if ($release.body -notmatch [regex]::Escape("Minecraft $gameVersion")) { throw "Release notes do not mention Minecraft $gameVersion" }
 [IO.File]::WriteAllText((Join-Path (Get-Location) "$destination/changelog.md"), $release.body)
-$outputs = @{ file = $artifact; name = $release.name; version = $version; type = $(if ($release.isPrerelease) { 'beta' } else { 'release' }) }
+$outputs = @{ file = $artifact; name = $release.name; version = $version; type = $(if ($release.isPrerelease) { 'beta' } else { 'release' }); game_versions = $gameVersion; java = $java }
 foreach ($key in $outputs.Keys) {
     if ($outputs[$key] -match '[\r\n]') { throw 'Invalid multiline release metadata' }
     Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "$key=$($outputs[$key])" -Encoding utf8
 }
-Write-Output "Validated $filename; ready to sync to CurseForge"
+Write-Output "Validated $filename for Minecraft $gameVersion / Java $java; ready to sync to CurseForge"

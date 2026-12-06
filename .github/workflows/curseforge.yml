@@ -40,8 +40,8 @@ jobs:
           version-type: ${{ steps.release.outputs.type }}
           changelog-file: build/curseforge/changelog.md
           loaders: neoforge
-          game-versions: 1.21.1
-          java: 21
+          game-versions: ${{ steps.release.outputs.game_versions }}
+          java: ${{ steps.release.outputs.java }}
           curseforge-dependencies: |
             thaumaturge(required){curseforge:1628024}
             lithostitched(required){curseforge:936015}
