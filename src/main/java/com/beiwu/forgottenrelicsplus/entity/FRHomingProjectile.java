@@ -1,6 +1,5 @@
 package com.beiwu.forgottenrelicsplus.entity;
 
-import com.beiwu.forgottenrelicsplus.utils.ProjectileRenderMotion;
 import com.beiwu.forgottenrelicsplus.utils.SmoothHoming;
 import com.beiwu.forgottenrelicsplus.utils.SummonTargeting;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -15,7 +14,6 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class FRHomingProjectile extends ThrowableProjectile {
 
-    private ProjectileRenderMotion renderMotion;
     private int nextTargetSearch;
 
     protected LivingEntity refreshSummonTarget(double range) {
@@ -31,10 +29,6 @@ public abstract class FRHomingProjectile extends ThrowableProjectile {
             setTarget(current);
         }
         return current;
-    }
-
-    public ProjectileRenderMotion renderMotion() {
-        return renderMotion;
     }
 
     private static final EntityDataAccessor<Integer> DATA_TARGET =
@@ -86,11 +80,6 @@ public abstract class FRHomingProjectile extends ThrowableProjectile {
 
     @Override
     public void tick() {
-        if (level().isClientSide() && renderMotion == null) {
-            renderMotion = new ProjectileRenderMotion();
-            Vec3 motion = getDeltaMovement();
-            renderMotion.reset(getX(), getY(), getZ(), motion.x, motion.y, motion.z);
-        }
         super.tick();
         if (isRemoved()) return;
         if (tickCount > maxLifeTicks()) {
@@ -99,7 +88,6 @@ public abstract class FRHomingProjectile extends ThrowableProjectile {
         }
 
         if (level().isClientSide()) {
-            renderMotion.advance(getX(), getY(), getZ());
             spawnTrailParticles();
         } else {
             applyHoming();

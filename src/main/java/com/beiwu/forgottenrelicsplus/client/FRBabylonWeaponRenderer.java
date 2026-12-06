@@ -54,22 +54,12 @@ public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon,
         state.variety = weapon.getVariety();
         state.seed = weapon.getUUID().getMostSignificantBits();
         state.age = weapon.tickCount + partialTicks;
-        var motion = weapon.renderMotion();
-        if (motion != null) {
-            state.hasMotion = true;
-            state.motionX = (float) (motion.x(partialTicks) - Mth.lerp(partialTicks, weapon.xOld, weapon.getX()));
-            state.motionY = (float) (motion.y(partialTicks) - Mth.lerp(partialTicks, weapon.yOld, weapon.getY()));
-            state.motionZ = (float) (motion.z(partialTicks) - Mth.lerp(partialTicks, weapon.zOld, weapon.getZ()));
-        }
     }
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
         poseStack.pushPose();
-        if (state.hasMotion) {
-            poseStack.translate(state.motionX, state.motionY, state.motionZ);
-        }
 
         poseStack.mulPose(Axis.YP.rotationDegrees(state.rotation));
 
@@ -177,9 +167,5 @@ public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon,
         public int variety;
         public long seed;
         public float age;
-        public boolean hasMotion;
-        public float motionX;
-        public float motionY;
-        public float motionZ;
     }
 }

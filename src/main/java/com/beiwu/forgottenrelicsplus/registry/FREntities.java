@@ -31,49 +31,49 @@ public final class FREntities {
                     () -> EntityType.Builder.<EntityThunderpealOrb>of(EntityThunderpealOrb::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .clientTrackingRange(4)
-                            .updateInterval(5));
+                            .updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<EntityDarkMatterOrb>> DARK_MATTER_ORB =
             register("dark_matter_orb",
                     () -> EntityType.Builder.<EntityDarkMatterOrb>of(EntityDarkMatterOrb::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .clientTrackingRange(4)
-                            .updateInterval(5));
+                            .updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<EntityCrimsonOrb>> CRIMSON_ORB =
             register("crimson_orb",
                     () -> EntityType.Builder.<EntityCrimsonOrb>of(EntityCrimsonOrb::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .clientTrackingRange(4)
-                            .updateInterval(5));
+                            .updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<EntityChaoticOrb>> PRIMAL_ORB =
             register("primal_orb",
                     () -> EntityType.Builder.<EntityChaoticOrb>of(EntityChaoticOrb::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .clientTrackingRange(4)
-                            .updateInterval(5));
+                            .updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<EntityRageousMissile>> RAGEOUS_MISSILE =
             register("rageous_missile",
                     () -> EntityType.Builder.<EntityRageousMissile>of(EntityRageousMissile::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .clientTrackingRange(4)
-                            .updateInterval(5));
+                            .updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<EntityLunarFlare>> LUNAR_FLARE =
             register("lunar_flare",
                     () -> EntityType.Builder.<EntityLunarFlare>of(EntityLunarFlare::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .clientTrackingRange(4)
-                            .updateInterval(5));
+                            .updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<EntityBabylonWeapon>> BABYLON_WEAPON =
             register("babylon_weapon",
                     () -> EntityType.Builder.<EntityBabylonWeapon>of(EntityBabylonWeapon::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .clientTrackingRange(4)
-                            .updateInterval(5));
+                            .updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<EntityShinyEnergy>> SHINY_ENERGY =
             register("shiny_energy",
@@ -89,7 +89,7 @@ public final class FREntities {
                     () -> EntityType.Builder.<EntitySoulEnergy>of(EntitySoulEnergy::new, MobCategory.MISC)
                             .sized(0.25F, 0.25F)
                             .clientTrackingRange(4)
-                            .updateInterval(5));
+                            .updateInterval(1));
 
     private static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> register(
             String name, Supplier<EntityType.Builder<T>> builder) {

@@ -83,12 +83,6 @@ public class FROrbRenderer<T extends Entity> extends EntityRenderer<T, FROrbRend
         state.color = this.colorSource == null ? -1 : this.colorSource.applyAsInt(entity);
         if (entity instanceof FRHomingProjectile projectile) {
             state.fade = projectile.renderScale();
-            if (projectile.renderMotion() != null) {
-                var motion = projectile.renderMotion();
-                state.motionX = (float) (motion.x(partialTick) - Mth.lerp(partialTick, entity.xOld, entity.getX()));
-                state.motionY = (float) (motion.y(partialTick) - Mth.lerp(partialTick, entity.yOld, entity.getY()));
-                state.motionZ = (float) (motion.z(partialTick) - Mth.lerp(partialTick, entity.zOld, entity.getZ()));
-            }
         }
     }
 
@@ -96,7 +90,6 @@ public class FROrbRenderer<T extends Entity> extends EntityRenderer<T, FROrbRend
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
         poseStack.pushPose();
-        poseStack.translate(state.motionX, state.motionY, state.motionZ);
 
         float r = this.red;
         float g = this.green;
@@ -215,8 +208,5 @@ public class FROrbRenderer<T extends Entity> extends EntityRenderer<T, FROrbRend
         public float age;
         public float fade = 1.0F;
         public int color = -1;
-        public float motionX;
-        public float motionY;
-        public float motionZ;
     }
 }

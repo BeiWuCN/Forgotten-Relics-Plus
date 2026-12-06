@@ -10,7 +10,8 @@
 - Relics, research, recipes, data components and saved data follow the 26.1.2 codec split: `ValueInput`/`ValueOutput`, `ItemStack.CODEC`, `Optional` returning `CompoundTag` getters, and the oblivion stone recipe as a plain `CustomRecipe` instance.
 - Entity rendering uses the extract/submit pipeline. Babylon weapons, orbs and the terror crown render through `SubmitNodeCollector`, and the crown is worn as a humanoid equipment asset instead of an armor layer.
 - The Chain Lightning relic no longer has a custom particle render type. Its bolts are drawn in a render stage on a translucent-emissive layer, so the blending is brighter and unaffected by world light; lifetime, width and endpoint tracking are unchanged.
-- Homing projectiles are interpolated by vanilla projectile motion instead of a custom `lerpTo`, so motion between server updates is slightly less smooth than on 1.21.1.
+- Homing projectiles now sync their position every tick, which replaces the custom `lerpTo` of 1.21.1; in-flight motion matches that version.
+- Relics hold one item per slot again. A few carried relics could still be stacked to 64, which also multiplied their effect.
 
 **Installation:** Install Botania Revived 26.1.2 3.0.1. Botania 457-SNAPSHOT does not exist on this version.
 
@@ -22,7 +23,8 @@
 - 遗物、研究、配方、数据组件与存档跟随 26.1.2 的编解码拆分：`ValueInput`/`ValueOutput`、`ItemStack.CODEC`、`CompoundTag` 读取返回 `Optional`，湮灭石配方改为无参 `CustomRecipe` 实例。
 - 实体渲染改用 extract/submit 管线，巴比伦武器、法球与恐惧王冠改由 `SubmitNodeCollector` 提交，王冠作为人形装备贴图资产佩戴，不再走护甲层渲染。
 - 连锁闪电遗物不再使用自定义粒子渲染类型，闪电改在渲染阶段以半透明发光图层绘制，观感更亮且不受世界光照影响；存续时间、宽度与端点跟随逻辑保持不变。
-- 归航弹体改由原版抛射物运动插值，去掉自定义 `lerpTo`，两次服务端更新之间的位移比 1.21.1 略硬。
+- 归航弹体改为每 tick 同步位置，替代 1.21.1 的自定义 `lerpTo`，飞行观感与该版本一致。
+- 遗物恢复为一格一个。此前少数「携带生效」遗物还能叠到 64 个，效果也会跟着叠加。
 
 **安装说明：** 安装 Botania Revived 26.1.2 3.0.1；该版本没有 Botania 457-SNAPSHOT。
 
