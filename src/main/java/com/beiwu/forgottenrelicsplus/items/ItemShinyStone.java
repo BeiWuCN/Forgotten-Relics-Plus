@@ -4,10 +4,12 @@ import com.beiwu.forgottenrelicsplus.api.WearerTickBehaviour;
 import com.beiwu.forgottenrelicsplus.config.FRConfig;
 import com.beiwu.forgottenrelicsplus.entity.EntityShinyEnergy;
 import com.beiwu.forgottenrelicsplus.registry.FRDataComponents;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.phys.Vec3;
 
@@ -88,10 +90,10 @@ public class ItemShinyStone extends FRCurioItem implements WearerTickBehaviour {
     }
 
     @Override
-    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemShinyStone1.lore"));
-        tooltip.add(Component.translatable("item.ItemShinyStone2.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.FRAmulet.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemShinyStone1.lore"));
+        tooltip.accept(Component.translatable("item.ItemShinyStone2.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.FRAmulet.lore"));
     }
 }

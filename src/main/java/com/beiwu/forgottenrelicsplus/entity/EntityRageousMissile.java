@@ -6,12 +6,13 @@ import com.beiwu.forgottenrelicsplus.registry.FREntities;
 import com.beiwu.forgottenrelicsplus.utils.FRDamageTypes;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
 import com.beiwu.forgottenrelicsplus.utils.SmoothHoming;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -206,16 +207,16 @@ public class EntityRageousMissile extends FRHomingProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
 
         tag.putInt(TAG_TIME, time);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
 
-        time = tag.getInt(TAG_TIME);
+        time = tag.getIntOr(TAG_TIME, 0);
     }
 }

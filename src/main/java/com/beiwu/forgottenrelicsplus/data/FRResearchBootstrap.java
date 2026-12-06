@@ -29,13 +29,13 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 public final class FRResearchBootstrap {
     public static final ResourceKey<IResearchCategory> CATEGORY = ResourceKey.create(
             IResearchCategory.REGISTRY_KEY,
-            ResourceLocation.fromNamespaceAndPath(ForgottenRelics.MOD_ID, "forgotten_relics"));
+            Identifier.fromNamespaceAndPath(ForgottenRelics.MOD_ID, "forgotten_relics"));
 
     private final BootstrapContext<IResearchEntry> context;
     private final HolderGetter<IResearchCategory> categories;
@@ -102,8 +102,8 @@ public final class FRResearchBootstrap {
         return new AspectInstance(aspects.getOrThrow(ResourceKey.create(IAspect.REGISTRY_KEY, id(aspect))), amount);
     }
 
-    private static ResourceLocation id(String value) {
-        return ResourceLocation.parse(value);
+    private static Identifier id(String value) {
+        return Identifier.parse(value);
     }
 
     final class EntryBuilder {
@@ -209,7 +209,7 @@ public final class FRResearchBootstrap {
             context.register(
                     ResourceKey.create(
                             IResearchEntry.REGISTRY_KEY,
-                            ResourceLocation.fromNamespaceAndPath(ForgottenRelics.MOD_ID, path)),
+                            Identifier.fromNamespaceAndPath(ForgottenRelics.MOD_ID, path)),
                     new ResearchEntry(
                             categories.getOrThrow(CATEGORY),
                             name,
@@ -228,7 +228,7 @@ public final class FRResearchBootstrap {
 
     final class StageBuilder {
         private final String text;
-        private final List<ResourceLocation> recipes = new ArrayList<>();
+        private final List<Identifier> recipes = new ArrayList<>();
         private final List<ResearchRequirement> obtain = new ArrayList<>();
         private final List<ResearchRequirement> craft = new ArrayList<>();
         private final List<KnowledgeReward> requiredKnowledge = new ArrayList<>();

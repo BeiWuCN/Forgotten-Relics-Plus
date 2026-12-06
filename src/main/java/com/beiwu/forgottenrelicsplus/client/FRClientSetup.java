@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
-@EventBusSubscriber(modid = ForgottenRelics.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ForgottenRelics.MOD_ID, value = Dist.CLIENT)
 public final class FRClientSetup {
 
     @SubscribeEvent
@@ -43,6 +43,7 @@ public final class FRClientSetup {
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.registerCategory(FRKeybinds.CATEGORY);
         event.register(FRKeybinds.DISCORD_RING);
     }
 

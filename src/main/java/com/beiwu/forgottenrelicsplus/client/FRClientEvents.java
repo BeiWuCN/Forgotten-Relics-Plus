@@ -8,9 +8,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
-@EventBusSubscriber(modid = ForgottenRelics.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ForgottenRelics.MOD_ID, value = Dist.CLIENT)
 public final class FRClientEvents {
 
     @SubscribeEvent
@@ -31,7 +31,7 @@ public final class FRClientEvents {
         if (!(player.getMainHandItem().getItem() instanceof ItemTelekinesisTome)) {
             return;
         }
-        PacketDistributor.sendToServer(new TelekinesisLeftClickPayload());
+        ClientPacketDistributor.sendToServer(new TelekinesisLeftClickPayload());
     }
 
     private FRClientEvents() {

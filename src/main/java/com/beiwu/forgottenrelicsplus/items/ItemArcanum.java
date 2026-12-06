@@ -10,15 +10,19 @@ import com.beiwu.forgottenrelicsplus.utils.CurioHelper;
 import com.beiwu.forgottenrelicsplus.utils.FRDamageTypes;
 import com.leclowndu93150.thaumaturge.api.items.IVisDiscountGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
+import java.util.function.Consumer;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -28,6 +32,10 @@ public class ItemArcanum extends FRCurioItem
         implements FRRechargable, IVisDiscountGear, WearerTickBehaviour, IncomingDamageBehaviour {
 
     private static final double BASE_GEN_CHANCE = 0.025D;
+
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+        EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
 
     public ItemArcanum(Properties properties) {
         super(properties);
@@ -77,7 +85,7 @@ public class ItemArcanum extends FRCurioItem
 
     private static boolean rechargeOne(ServerPlayer player) {
         for (int slot = 0; slot < 9; slot++) {
-            if (tryRecharge(player, player.getInventory().items.get(slot))) {
+            if (tryRecharge(player, player.getInventory().getItem(slot))) {
                 return true;
             }
         }
@@ -90,8 +98,8 @@ public class ItemArcanum extends FRCurioItem
                 }
             }
         }
-        for (ItemStack armor : player.getInventory().armor) {
-            if (tryRecharge(player, armor)) {
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            if (tryRecharge(player, player.getItemBySlot(slot))) {
                 return true;
             }
         }
@@ -102,19 +110,19 @@ public class ItemArcanum extends FRCurioItem
         if (candidate.isEmpty()) {
             return false;
         }
-        return RechargeAccess.drawFromAura(player.serverLevel(), candidate, player.blockPosition(), player, 1) > 0.0F;
+        return RechargeAccess.rechargeItem(player.level(), candidate, player.blockPosition(), player, 1) > 0.0F;
     }
 
     private static boolean randomTeleport(ServerPlayer player, int range) {
         if (range <= 0) {
             return false;
         }
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         for (int attempt = 0; attempt < 32; attempt++) {
             double x = player.getX() + (player.getRandom().nextDouble() - 0.5D) * 2.0D * range;
             double z = player.getZ() + (player.getRandom().nextDouble() - 0.5D) * 2.0D * range;
             int y = Mth.floor(player.getY()) + player.getRandom().nextInt(range * 2 + 1) - range;
-            y = Mth.clamp(y, level.getMinBuildHeight() + 1, level.getMaxBuildHeight() - 2);
+            y = Mth.clamp(y, level.getMinY() + 1, level.getMaxY() - 2);
             BlockPos origin = BlockPos.containing(x, y, z);
             for (int offset = 0; offset <= 4; offset++) {
                 BlockPos feet = origin.above(offset);
@@ -123,7 +131,14 @@ public class ItemArcanum extends FRCurioItem
                 }
 
                 player.teleportTo(
-                        level, feet.getX() + 0.5D, feet.getY(), feet.getZ() + 0.5D, player.getYRot(), player.getXRot());
+                        level,
+                        feet.getX() + 0.5D,
+                        feet.getY(),
+                        feet.getZ() + 0.5D,
+                        Set.of(),
+                        player.getYRot(),
+                        player.getXRot(),
+                        false);
                 return true;
             }
         }
@@ -164,26 +179,25 @@ public class ItemArcanum extends FRCurioItem
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemArcanum1.lore").append(" " + getVisDiscount(stack) + "%"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemArcanum1.lore").append(" " + getVisDiscount(stack) + "%"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        super.appendHoverText(stack, context, display, tooltip, flag);
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemArcanum2.lore"));
-        tooltip.add(Component.translatable("item.ItemArcanum3.lore"));
-        tooltip.add(Component.translatable(
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemArcanum2.lore"));
+        tooltip.accept(Component.translatable("item.ItemArcanum3.lore"));
+        tooltip.accept(Component.translatable(
                 "item.ItemArcanum4.lore", Math.round(FRConfig.NEBULOUS_CORE_DODGE_CHANCE.get() * 100.0D)));
-        tooltip.add(Component.translatable("item.ItemArcanum5.lore"));
-        tooltip.add(Component.translatable("item.ItemArcanum6.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemArcanum7.lore"));
-        tooltip.add(Component.translatable("item.ItemArcanum8.lore"));
-        tooltip.add(Component.translatable("item.ItemArcanum9.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.FRAmulet.lore"));
+        tooltip.accept(Component.translatable("item.ItemArcanum5.lore"));
+        tooltip.accept(Component.translatable("item.ItemArcanum6.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemArcanum7.lore"));
+        tooltip.accept(Component.translatable("item.ItemArcanum8.lore"));
+        tooltip.accept(Component.translatable("item.ItemArcanum9.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.FRAmulet.lore"));
     }
 }

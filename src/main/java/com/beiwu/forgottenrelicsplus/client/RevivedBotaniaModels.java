@@ -1,9 +1,13 @@
 package com.beiwu.forgottenrelicsplus.client;
 
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import velrondevs.botania.client.core.handler.MiscellaneousModels;
 
 final class RevivedBotaniaModels {
     private RevivedBotaniaModels() {}
-    static BakedModel[] weapons() { return MiscellaneousModels.INSTANCE.kingKeyWeaponModels; }
+
+    static BlockStateModelPart[] weapons() {
+        MiscellaneousModels models = MiscellaneousModels.INSTANCE;
+        return models == null ? null : models.kingKeyWeaponModels;
+    }
 }

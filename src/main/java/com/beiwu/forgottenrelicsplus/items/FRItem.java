@@ -4,12 +4,13 @@ import com.beiwu.forgottenrelicsplus.api.FRRechargable;
 import com.beiwu.forgottenrelicsplus.registry.FRDataComponents;
 import com.beiwu.forgottenrelicsplus.utils.HandheldItemState;
 import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
-import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 public class FRItem extends Item {
 
@@ -36,20 +37,22 @@ public class FRItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
-        appendShift(tooltip, () -> appendShiftTooltip(stack, context, tooltip, flag));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+            Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
+        appendShift(tooltip, () -> appendShiftTooltip(stack, context, display, tooltip, flag));
     }
 
-    public static void appendShift(List<Component> tooltip, Runnable expanded) {
-        if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+    public static void appendShift(Consumer<Component> tooltip, Runnable expanded) {
+        if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
             expanded.run();
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
         } else {
-            tooltip.add(Component.translatable("item.FRShiftTooltip.lore"));
+            tooltip.accept(Component.translatable("item.FRShiftTooltip.lore"));
         }
     }
 
-    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display,
+            Consumer<Component> tooltip, TooltipFlag flag) {
     }
 }

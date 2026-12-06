@@ -8,6 +8,7 @@ import com.beiwu.forgottenrelicsplus.registry.FRDataComponents;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
+import java.util.function.Consumer;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -19,18 +20,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -84,9 +87,9 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
 
-        return UseAnim.BOW;
+        return ItemUseAnimation.BOW;
     }
 
     @Override
@@ -96,11 +99,11 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (level.dimension() == Level.NETHER) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         LivingEntity target = findPointedEntity(level, player);
@@ -109,7 +112,7 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
             if (!level.isClientSide()) {
                 stack.remove(FRDataComponents.EDICT_TARGET.get());
             }
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         if (!level.isClientSide()) {
@@ -117,7 +120,7 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
         }
 
         player.startUsingItem(hand);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -140,7 +143,7 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
 
         int duration = getUseDuration(stack, player);
         int elapsed = duration - remainingUseDuration;
-        if (elapsed % VIS_INTERVAL == 0 && !RechargeAccess.spendVis(stack, getVisCostPerSecond())) {
+        if (elapsed % VIS_INTERVAL == 0 && !RechargeAccess.consumeCharge(stack, null, getVisCostPerSecond())) {
             stack.remove(FRDataComponents.EDICT_TARGET.get());
             player.stopUsingItem();
             return;
@@ -180,7 +183,7 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
         banishingParticles(server, center);
 
         target.addEffect(
-                new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOWNESS_DURATION, SLOWNESS_AMPLIFIER, true, true));
+                new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS_DURATION, SLOWNESS_AMPLIFIER, true, true));
 
         if (remainingUseDuration != 1) {
             return;
@@ -209,11 +212,12 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeCharged) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeCharged) {
 
         if (!level.isClientSide()) {
             stack.remove(FRDataComponents.EDICT_TARGET.get());
         }
+        return true;
     }
 
     private static boolean overthrow(ServerLevel sourceLevel, LivingEntity entity, Player overthrower) {
@@ -222,8 +226,8 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
             return false;
         }
 
-        int x = (int) ((nether.random.nextDouble() - 0.5D) * NETHER_SPREAD);
-        int z = (int) ((nether.random.nextDouble() - 0.5D) * NETHER_SPREAD);
+        int x = (int) ((nether.getRandom().nextDouble() - 0.5D) * NETHER_SPREAD);
+        int z = (int) ((nether.getRandom().nextDouble() - 0.5D) * NETHER_SPREAD);
 
         nether.getChunk(x >> 4, z >> 4);
 
@@ -241,7 +245,15 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
 
         if (entity instanceof ServerPlayer serverPlayer) {
 
-            serverPlayer.teleportTo(nether, x + 0.5D, y, z + 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
+            serverPlayer.teleportTo(
+                    nether,
+                    x + 0.5D,
+                    y,
+                    z + 0.5D,
+                    Set.of(),
+                    serverPlayer.getYRot(),
+                    serverPlayer.getXRot(),
+                    false);
             broadcastOverthrow(overthrower, serverPlayer);
             ForgottenRelics.LOGGER.info(
                     "{} has overthrown {} into the Nether.",
@@ -253,7 +265,14 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
         Vec3 origin = entity.position();
         Vec3 eye = entity.getEyePosition();
         boolean moved = entity.teleportTo(
-                nether, x + 0.5D, y, z + 0.5D, Set.<RelativeMovement>of(), entity.getYRot(), entity.getXRot());
+                nether,
+                x + 0.5D,
+                y,
+                z + 0.5D,
+                Set.<Relative>of(),
+                entity.getYRot(),
+                entity.getXRot(),
+                false);
         if (!moved) {
 
             entity.discard();
@@ -266,7 +285,7 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
         BlockPos below = new BlockPos(x, y - 1, z);
         BlockState belowState = level.getBlockState(below);
         return !belowState.isAir()
-                && belowState.isSolidRender(level, below)
+                && belowState.isSolidRender()
                 && level.getBlockState(new BlockPos(x, y, z)).isAir()
                 && level.getBlockState(new BlockPos(x, y + 1, z)).isAir();
     }
@@ -274,8 +293,8 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
     private static void igniteAround(ServerLevel level, Vec3 origin, Vec3 eye) {
         BlockPos base = BlockPos.containing(origin);
         for (int attempt = 0; attempt < IGNITE_ATTEMPTS; attempt++) {
-            int xx = base.getX() + level.random.nextInt(4) - level.random.nextInt(4);
-            int zz = base.getZ() + level.random.nextInt(4) - level.random.nextInt(4);
+            int xx = base.getX() + level.getRandom().nextInt(4) - level.getRandom().nextInt(4);
+            int zz = base.getZ() + level.getRandom().nextInt(4) - level.getRandom().nextInt(4);
             int yy;
             for (yy = base.getY() + 4;
                     level.getBlockState(new BlockPos(xx, yy, zz)).isAir() && yy > base.getY() - 4;
@@ -329,18 +348,18 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
 
     private static void banishingParticles(ServerLevel level, Vec3 center) {
         for (int i = 0; i < 5; i++) {
-            double px = center.x + (level.random.nextDouble() - 0.5D) * 8.0D;
-            double py = center.y + (level.random.nextDouble() - 0.5D) * 8.0D;
-            double pz = center.z + (level.random.nextDouble() - 0.5D) * 8.0D;
+            double px = center.x + (level.getRandom().nextDouble() - 0.5D) * 8.0D;
+            double py = center.y + (level.getRandom().nextDouble() - 0.5D) * 8.0D;
+            double pz = center.z + (level.getRandom().nextDouble() - 0.5D) * 8.0D;
             FRParticles.serverWisp(
                     level,
                     px,
                     py,
                     pz,
-                    0.9F + level.random.nextFloat() * 0.1F,
-                    0.1F + level.random.nextFloat() * 0.15F,
+                    0.9F + level.getRandom().nextFloat() * 0.1F,
+                    0.1F + level.getRandom().nextFloat() * 0.15F,
                     0.0F,
-                    0.2F + level.random.nextFloat() * 0.2F,
+                    0.2F + level.getRandom().nextFloat() * 0.2F,
                     (center.x - px) * 0.08D,
                     (center.y - py) * 0.08D,
                     (center.z - pz) * 0.08D,
@@ -354,10 +373,10 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
                 center.x,
                 center.y,
                 center.z,
-                0.9F + level.random.nextFloat() * 0.1F,
-                0.1F + level.random.nextFloat() * 0.15F,
+                0.9F + level.getRandom().nextFloat() * 0.1F,
+                0.1F + level.getRandom().nextFloat() * 0.15F,
                 0.0F,
-                0.4F + level.random.nextFloat() * 0.4F,
+                0.4F + level.getRandom().nextFloat() * 0.4F,
                 1.0F,
                 129,
                 0.0D,
@@ -367,17 +386,19 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
     private static void strikeLightning(ServerLevel level, Vec3 center, LivingEntity target) {
         double y = center.y - target.getBbHeight() / 2.0D;
         for (int counter = 3; counter > 0; counter--) {
-            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
             if (bolt == null) {
                 continue;
             }
-            bolt.moveTo(center.x - 0.5D, y, center.z - 0.5D);
+            bolt.teleportTo(center.x - 0.5D, y, center.z - 0.5D);
             level.addFreshEntity(bolt);
         }
     }
 
     private static void broadcastOverthrow(Player overthrower, ServerPlayer victim) {
-        MinecraftServer server = overthrower.getServer();
+        MinecraftServer server = overthrower.level() instanceof ServerLevel serverLevel
+                ? serverLevel.getServer()
+                : null;
         if (server == null) {
             return;
         }
@@ -389,17 +410,16 @@ public class ItemOverthrower extends FRItem implements FRRechargable, IWarpingGe
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 
-        tooltip.add(Component.translatable("item.ItemOverthrower1.lore"));
-        tooltip.add(Component.translatable("item.ItemOverthrower2.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemOverthrower3.lore"));
-        tooltip.add(Component.translatable("item.ItemOverthrower4.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemOverthrower5.lore"));
-        tooltip.add(Component.translatable("item.ItemOverthrower6.lore"));
-        tooltip.add(Component.translatable("item.ItemOverthrower7.lore"));
+        tooltip.accept(Component.translatable("item.ItemOverthrower1.lore"));
+        tooltip.accept(Component.translatable("item.ItemOverthrower2.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemOverthrower3.lore"));
+        tooltip.accept(Component.translatable("item.ItemOverthrower4.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemOverthrower5.lore"));
+        tooltip.accept(Component.translatable("item.ItemOverthrower6.lore"));
+        tooltip.accept(Component.translatable("item.ItemOverthrower7.lore"));
     }
 }

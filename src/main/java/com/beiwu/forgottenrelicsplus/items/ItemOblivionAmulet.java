@@ -8,6 +8,7 @@ import com.beiwu.forgottenrelicsplus.registry.FRDataComponents;
 import com.beiwu.forgottenrelicsplus.utils.FRDamageTypes;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -17,6 +18,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
@@ -24,7 +26,7 @@ public class ItemOblivionAmulet extends FRCurioItem
         implements FRRechargable, IWarpingGear, WearerTickBehaviour, IncomingDamageBehaviour {
 
     private static final List<Holder<MobEffect>> RANDOM_DEBUFFS =
-            List.of(MobEffects.DIG_SLOWDOWN, MobEffects.BLINDNESS, MobEffects.WEAKNESS, MobEffects.WITHER);
+            List.of(MobEffects.MINING_FATIGUE, MobEffects.BLINDNESS, MobEffects.WEAKNESS, MobEffects.WITHER);
 
     public ItemOblivionAmulet(Properties properties) {
         super(properties);
@@ -90,7 +92,7 @@ public class ItemOblivionAmulet extends FRCurioItem
             return;
         }
         int cost = (int) (event.getAmount() * 8.0F * FRConfig.OBLIVION_AMULET_VIS_MULT.get());
-        if (!RechargeAccess.spendVis(stack, cost)) {
+        if (!RechargeAccess.consumeCharge(stack, null, cost)) {
             return;
         }
         setStoredDamage(stack, getStoredDamage(stack) + event.getAmount());
@@ -98,29 +100,28 @@ public class ItemOblivionAmulet extends FRCurioItem
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemOblivionAmulet1.lore"));
-        tooltip.add(Component.translatable("item.ItemOblivionAmulet2.lore"));
-        tooltip.add(Component.translatable("item.ItemOblivionAmulet3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemOblivionAmulet4.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemOblivionAmulet5.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.FRAmulet.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemOblivionAmulet1.lore"));
+        tooltip.accept(Component.translatable("item.ItemOblivionAmulet2.lore"));
+        tooltip.accept(Component.translatable("item.ItemOblivionAmulet3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemOblivionAmulet4.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemOblivionAmulet5.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.FRAmulet.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
 
         float stored = getStoredDamage(stack);
         if (stored > 0.0F) {
-            tooltip.add(Component.translatable("item.ItemOblivionAmuletDamage.lore")
+            tooltip.accept(Component.translatable("item.ItemOblivionAmuletDamage.lore")
                     .append(" " + Math.round(stored * 100.0D) / 100.0D));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
         }
     }
 }

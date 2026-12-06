@@ -5,7 +5,10 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -13,8 +16,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class FRDataComponents {
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<ItemStack>> BOUND_ITEMS_STREAM_CODEC =
+            ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list());
+
     public static final DeferredRegister.DataComponents DATA_COMPONENTS =
-            DeferredRegister.createDataComponents(ForgottenRelics.MOD_ID);
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ForgottenRelics.MOD_ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> STORED_DAMAGE =
             DATA_COMPONENTS.registerComponentType("stored_damage",
@@ -55,7 +61,7 @@ public final class FRDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ItemStack>>> OBLIVION_BOUND_ITEMS =
             DATA_COMPONENTS.registerComponentType("oblivion_bound_items",
                     builder -> builder.persistent(ItemStack.CODEC.listOf())
-                            .networkSynchronized(ItemStack.LIST_STREAM_CODEC));
+                            .networkSynchronized(BOUND_ITEMS_STREAM_CODEC));
 
     public static void register(IEventBus modBus) {
         DATA_COMPONENTS.register(modBus);

@@ -6,25 +6,28 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Random;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.InventoryMenu;
-import com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Mth;
+import velrondevs.botania.client.core.helper.RenderHelper;
 
-public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon> {
+public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon, FRBabylonWeaponRenderer.State> {
 
-    private static final ResourceLocation ORB_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(ForgottenRelics.MOD_ID, "textures/entity/fr_orb.png");
-    private static final ResourceLocation HALO_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("botania", "textures/misc/babylon.png");
-    private static final RenderType HALO_RENDER_TYPE = RenderType.entityTranslucentEmissive(HALO_TEXTURE, false);
+    private static final Identifier ORB_TEXTURE =
+            Identifier.fromNamespaceAndPath(ForgottenRelics.MOD_ID, "textures/entity/fr_orb.png");
+    private static final Identifier HALO_TEXTURE =
+            Identifier.fromNamespaceAndPath("botania", "textures/misc/babylon.png");
+    private static final RenderType HALO_RENDER_TYPE = RenderTypes.entityTranslucentEmissive(HALO_TEXTURE);
+    private static final RenderType ORB_RENDER_TYPE = RenderTypes.entityTranslucentEmissive(ORB_TEXTURE);
 
     private static final float FULL_CHARGE_TICKS = 10.0F;
 
@@ -36,38 +39,55 @@ public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon>
     }
 
     @Override
-    public void render(EntityBabylonWeapon weapon, float entityYaw, float partialTicks, PoseStack poseStack,
-                       MultiBufferSource buffers, int packedLight) {
-        poseStack.pushPose();
+    public State createRenderState() {
+        return new State();
+    }
 
+    @Override
+    public void extractRenderState(EntityBabylonWeapon weapon, State state, float partialTicks) {
+        super.extractRenderState(weapon, state, partialTicks);
+        state.partialTick = partialTicks;
+        state.rotation = weapon.getRotation();
+        state.live = weapon.getLiveTicks();
+        state.delay = weapon.getDelay();
+        state.chargeTicks = weapon.getChargeTicks();
+        state.variety = weapon.getVariety();
+        state.seed = weapon.getUUID().getMostSignificantBits();
+        state.age = weapon.tickCount + partialTicks;
         var motion = weapon.renderMotion();
         if (motion != null) {
-            poseStack.translate(
-                    motion.x(partialTicks) - net.minecraft.util.Mth.lerp(partialTicks, weapon.xOld, weapon.getX()),
-                    motion.y(partialTicks) - net.minecraft.util.Mth.lerp(partialTicks, weapon.yOld, weapon.getY()),
-                    motion.z(partialTicks) - net.minecraft.util.Mth.lerp(partialTicks, weapon.zOld, weapon.getZ()));
+            state.hasMotion = true;
+            state.motionX = (float) (motion.x(partialTicks) - Mth.lerp(partialTicks, weapon.xOld, weapon.getX()));
+            state.motionY = (float) (motion.y(partialTicks) - Mth.lerp(partialTicks, weapon.yOld, weapon.getY()));
+            state.motionZ = (float) (motion.z(partialTicks) - Mth.lerp(partialTicks, weapon.zOld, weapon.getZ()));
+        }
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        super.submit(state, poseStack, collector, camera);
+        poseStack.pushPose();
+        if (state.hasMotion) {
+            poseStack.translate(state.motionX, state.motionY, state.motionZ);
         }
 
-        poseStack.mulPose(Axis.YP.rotationDegrees(weapon.getRotation()));
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.rotation));
 
-        int live = weapon.getLiveTicks();
-        int delay = weapon.getDelay();
-
-        float charge = Math.min(FULL_CHARGE_TICKS, Math.max(live, weapon.getChargeTicks()) + partialTicks);
+        float charge = Math.min(FULL_CHARGE_TICKS, Math.max(state.live, state.chargeTicks) + state.partialTick);
         float chargeMul = charge / FULL_CHARGE_TICKS;
 
-        renderWeaponModel(weapon, poseStack, buffers, packedLight);
+        renderWeaponModel(state, poseStack, collector, camera);
 
-        renderHalo(weapon, poseStack, buffers, live, delay, charge, chargeMul, partialTicks);
+        renderHalo(state, poseStack, collector, charge, chargeMul);
 
         poseStack.popPose();
     }
 
-    private void renderWeaponModel(EntityBabylonWeapon weapon, PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
-        BakedModel model = kingKeyModel(weapon.getVariety());
+    private void renderWeaponModel(State state, PoseStack poseStack, SubmitNodeCollector collector,
+                                   CameraRenderState camera) {
+        BlockStateModelPart model = kingKeyModel(state.variety);
         if (model == null) {
-
-            renderFallbackOrb(poseStack, buffers);
+            renderFallbackOrb(poseStack, collector, camera);
             return;
         }
         poseStack.pushPose();
@@ -75,41 +95,35 @@ public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon>
         poseStack.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(-45.0F));
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(
-                poseStack.last(),
-                buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)),
-                null,
-                model,
-                1.0F, 1.0F, 1.0F,
-                packedLight,
-                OverlayTexture.NO_OVERLAY);
+        RenderHelper.renderModelPart(model, poseStack, RenderHelper.buffers(collector),
+                LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
 
-    private void renderHalo(EntityBabylonWeapon weapon, PoseStack poseStack, MultiBufferSource buffers,
-                            int live, int delay, float charge, float chargeMul, float partialTicks) {
+    private void renderHalo(State state, PoseStack poseStack, SubmitNodeCollector collector,
+                            float charge, float chargeMul) {
         float scale = chargeMul;
-        if (live > delay) {
-            scale -= Math.min(1.0F, (live - delay + partialTicks) * 0.2F);
+        if (state.live > state.delay) {
+            scale -= Math.min(1.0F, (state.live - state.delay + state.partialTick) * 0.2F);
         }
         if (scale <= 0.0F || chargeMul <= 0.0F) {
             return;
         }
-        Random rand = new Random(weapon.getUUID().getMostSignificantBits());
+        Random rand = new Random(state.seed);
         poseStack.pushPose();
         poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
         poseStack.translate(0.0F, -0.3F + rand.nextFloat() * 0.1F, 0.0F);
         scale *= 2.0F;
         poseStack.scale(scale, scale, scale);
         poseStack.mulPose(Axis.YP.rotationDegrees(
-                charge * 9.0F + (weapon.tickCount + partialTicks) * 0.5F + rand.nextFloat() * 360.0F));
+                charge * 9.0F + state.age * 0.5F + rand.nextFloat() * 360.0F));
 
-        VertexConsumer consumer = buffers.getBuffer(HALO_RENDER_TYPE);
-        PoseStack.Pose pose = poseStack.last();
-        haloVertex(consumer, pose, -1.0F, -1.0F, 0.0F, 0.0F, chargeMul);
-        haloVertex(consumer, pose, -1.0F, 1.0F, 0.0F, 1.0F, chargeMul);
-        haloVertex(consumer, pose, 1.0F, 1.0F, 1.0F, 1.0F, chargeMul);
-        haloVertex(consumer, pose, 1.0F, -1.0F, 1.0F, 0.0F, chargeMul);
+        collector.submitCustomGeometry(poseStack, HALO_RENDER_TYPE, (pose, consumer) -> {
+            haloVertex(consumer, pose, -1.0F, -1.0F, 0.0F, 0.0F, chargeMul);
+            haloVertex(consumer, pose, -1.0F, 1.0F, 0.0F, 1.0F, chargeMul);
+            haloVertex(consumer, pose, 1.0F, 1.0F, 1.0F, 1.0F, chargeMul);
+            haloVertex(consumer, pose, 1.0F, -1.0F, 1.0F, 0.0F, chargeMul);
+        });
         poseStack.popPose();
     }
 
@@ -119,43 +133,51 @@ public class FRBabylonWeaponRenderer extends EntityRenderer<EntityBabylonWeapon>
                 .setColor(1.0F, 1.0F, 1.0F, alpha)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(pose, 0.0F, 1.0F, 0.0F);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 
-    private static BakedModel kingKeyModel(int variety) {
-        BakedModel[] models = BotaniaCompat.isRevived() ? RevivedBotaniaModels.weapons() : LegacyBotaniaModels.weapons();
+    private static BlockStateModelPart kingKeyModel(int variety) {
+        BlockStateModelPart[] models = RevivedBotaniaModels.weapons();
         if (models == null || models.length == 0) {
             return null;
         }
-        return models[Math.floorMod(variety, models.length)];
+        BlockStateModelPart model = models[Math.floorMod(variety, models.length)];
+        return model;
     }
 
-    private void renderFallbackOrb(PoseStack poseStack, MultiBufferSource buffers) {
+    private void renderFallbackOrb(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.mulPose(camera.orientation);
         poseStack.scale(0.55F, 0.55F, 0.55F);
-        PoseStack.Pose pose = poseStack.last();
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityTranslucentEmissive(ORB_TEXTURE));
-        fullVertex(consumer, pose, -0.5F, -0.5F, 1.0F, 1.0F);
-        fullVertex(consumer, pose, -0.5F, 0.5F, 1.0F, 0.0F);
-        fullVertex(consumer, pose, 0.5F, 0.5F, 0.0F, 0.0F);
-        fullVertex(consumer, pose, 0.5F, -0.5F, 0.0F, 1.0F);
+        collector.submitCustomGeometry(poseStack, ORB_RENDER_TYPE, (pose, consumer) -> {
+            orbVertex(consumer, pose, -0.5F, -0.5F, 1.0F, 1.0F);
+            orbVertex(consumer, pose, -0.5F, 0.5F, 1.0F, 0.0F);
+            orbVertex(consumer, pose, 0.5F, 0.5F, 0.0F, 0.0F);
+            orbVertex(consumer, pose, 0.5F, -0.5F, 0.0F, 1.0F);
+        });
         poseStack.popPose();
     }
 
-    private static void fullVertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float u, float v) {
+    private static void orbVertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float u, float v) {
         consumer.addVertex(pose.pose(), x, y, 0.0F)
                 .setColor(1.0F, 0.90F, 0.45F, 1.0F)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(pose, 0.0F, 0.0F, 1.0F);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 
-    @Override
-    public ResourceLocation getTextureLocation(EntityBabylonWeapon entity) {
-
-        return InventoryMenu.BLOCK_ATLAS;
+    public static class State extends EntityRenderState {
+        public float partialTick;
+        public float rotation;
+        public int live;
+        public int delay;
+        public int chargeTicks;
+        public int variety;
+        public long seed;
+        public float age;
+        public boolean hasMotion;
+        public float motionX;
+        public float motionY;
+        public float motionZ;
     }
 }

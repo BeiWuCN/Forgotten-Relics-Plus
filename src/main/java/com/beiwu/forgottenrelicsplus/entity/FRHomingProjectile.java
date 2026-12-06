@@ -1,6 +1,5 @@
 package com.beiwu.forgottenrelicsplus.entity;
 
-import com.beiwu.forgottenrelicsplus.utils.ProjectilePositionCorrection;
 import com.beiwu.forgottenrelicsplus.utils.ProjectileRenderMotion;
 import com.beiwu.forgottenrelicsplus.utils.SmoothHoming;
 import com.beiwu.forgottenrelicsplus.utils.SummonTargeting;
@@ -16,7 +15,6 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class FRHomingProjectile extends ThrowableProjectile {
 
-    private ProjectilePositionCorrection positionCorrection;
     private ProjectileRenderMotion renderMotion;
     private int nextTargetSearch;
 
@@ -87,22 +85,6 @@ public abstract class FRHomingProjectile extends ThrowableProjectile {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        if (level().isClientSide() && tickCount > 0) {
-            if (positionCorrection == null) positionCorrection = new ProjectilePositionCorrection();
-            if (positionCorrection.retarget(x - getX(), y - getY(), z - getZ())) {
-                setRot(yaw, pitch);
-                return;
-            }
-        }
-        if (positionCorrection != null) positionCorrection.reset();
-        super.lerpTo(x, y, z, yaw, pitch, steps);
-        if (renderMotion != null) {
-            renderMotion.reset(x, y, z, 0, 0, 0);
-        }
-    }
-
-    @Override
     public void tick() {
         if (level().isClientSide() && renderMotion == null) {
             renderMotion = new ProjectileRenderMotion();
@@ -117,12 +99,6 @@ public abstract class FRHomingProjectile extends ThrowableProjectile {
         }
 
         if (level().isClientSide()) {
-            if (positionCorrection != null) {
-                Vec3 correction = positionCorrection.consume();
-                if (correction != Vec3.ZERO) {
-                    setPos(getX() + correction.x, getY() + correction.y, getZ() + correction.z);
-                }
-            }
             renderMotion.advance(getX(), getY(), getZ());
             spawnTrailParticles();
         } else {

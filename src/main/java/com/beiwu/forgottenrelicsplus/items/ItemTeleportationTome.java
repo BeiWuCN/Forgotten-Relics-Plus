@@ -7,8 +7,10 @@ import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
 import com.leclowndu93150.thaumaturge.content.eldritch.OuterLands;
+import java.util.function.Consumer;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -17,11 +19,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -64,53 +67,53 @@ public class ItemTeleportationTome extends FRItem implements FRRechargable, IWar
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         return cast(level, player, player.getItemInHand(hand), hand);
     }
 
-    public InteractionResultHolder<ItemStack> castFromRing(Player player, ItemStack stack) {
+    public InteractionResult castFromRing(Player player, ItemStack stack) {
         return cast(player.level(), player, stack, InteractionHand.MAIN_HAND);
     }
 
-    private InteractionResultHolder<ItemStack> cast(Level level, Player player, ItemStack stack, InteractionHand hand) {
+    private InteractionResult cast(Level level, Player player, ItemStack stack, InteractionHand hand) {
 
         if (level.dimension() == OuterLands.DIMENSION) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         if (level.isClientSide()) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         if (CooldownHelper.isOnCooldown(player)) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         if (player.isShiftKeyDown()) {
-            if (!RechargeAccess.spendVis(stack, getVisCost())) {
-                return InteractionResultHolder.fail(stack);
+            if (!RechargeAccess.consumeCharge(stack, null, getVisCost())) {
+                return InteractionResult.FAIL;
             }
             teleportForward(level, player);
             finish(player, hand);
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
 
         LivingEntity pointed = findPointedEntity(level, player);
         if (pointed != null) {
-            if (!RechargeAccess.spendVis(stack, getVisCost())) {
-                return InteractionResultHolder.fail(stack);
+            if (!RechargeAccess.consumeCharge(stack, null, getVisCost())) {
+                return InteractionResult.FAIL;
             }
             swapWith(level, player, pointed);
             finish(player, hand);
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
 
         BlockPos landing = findPointedColumnTop(level, player);
-        if (landing != null && RechargeAccess.spendVis(stack, getVisCost())) {
+        if (landing != null && RechargeAccess.consumeCharge(stack, null, getVisCost())) {
             teleportToColumnTop(level, player, landing);
             finish(player, hand);
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResultHolder.fail(stack);
+        return InteractionResult.FAIL;
     }
 
     private static void finish(Player player, InteractionHand hand) {
@@ -208,12 +211,14 @@ public class ItemTeleportationTome extends FRItem implements FRRechargable, IWar
     private static void teleportEntity(Level level, Entity entity, Vec3 destination) {
         if (entity instanceof ServerPlayer serverPlayer) {
             serverPlayer.teleportTo(
-                    serverPlayer.serverLevel(),
+                    serverPlayer.level(),
                     destination.x,
                     destination.y,
                     destination.z,
+                    Set.of(),
                     serverPlayer.getYRot(),
-                    serverPlayer.getXRot());
+                    serverPlayer.getXRot(),
+                    false);
         } else {
             entity.teleportTo(destination.x, destination.y, destination.z);
         }
@@ -299,15 +304,14 @@ public class ItemTeleportationTome extends FRItem implements FRRechargable, IWar
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemTeleportationTome1.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemTeleportationTome1.lore"));
 
-        tooltip.add(Component.translatable("item.ItemTeleportationTome2.lore", (int) TELEPORT_RANGE));
-        tooltip.add(Component.translatable("item.ItemTeleportationTome3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemTeleportationTome4.lore"));
-        tooltip.add(Component.translatable("item.ItemTeleportationTome5.lore", (int) FORWARD_DISTANCE));
-        tooltip.add(Component.translatable("item.ItemTeleportationTome6.lore"));
+        tooltip.accept(Component.translatable("item.ItemTeleportationTome2.lore", (int) TELEPORT_RANGE));
+        tooltip.accept(Component.translatable("item.ItemTeleportationTome3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemTeleportationTome4.lore"));
+        tooltip.accept(Component.translatable("item.ItemTeleportationTome5.lore", (int) FORWARD_DISTANCE));
+        tooltip.accept(Component.translatable("item.ItemTeleportationTome6.lore"));
     }
 }

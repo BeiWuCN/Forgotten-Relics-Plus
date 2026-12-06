@@ -5,12 +5,14 @@ import com.beiwu.forgottenrelicsplus.api.DeathPreventionBehaviour;
 import com.beiwu.forgottenrelicsplus.config.FRConfig;
 import com.beiwu.forgottenrelicsplus.utils.FRDamageTypes;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -84,10 +86,9 @@ public class ItemFalseJustice extends FRItem implements IWarpingGear, CarriedDam
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.FalseJustice1.lore"));
-        tooltip.add(Component.translatable("item.FalseJustice2.lore"));
-        tooltip.add(Component.translatable("item.FalseJustice3.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.FalseJustice1.lore"));
+        tooltip.accept(Component.translatable("item.FalseJustice2.lore"));
+        tooltip.accept(Component.translatable("item.FalseJustice3.lore"));
     }
 }

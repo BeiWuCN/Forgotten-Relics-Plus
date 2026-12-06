@@ -1,9 +1,14 @@
 package com.beiwu.forgottenrelicsplus.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+
+import net.minecraft.server.level.ServerLevel;
+
 import com.beiwu.forgottenrelicsplus.api.CarriedDamageBehaviour;
 import com.beiwu.forgottenrelicsplus.config.FRConfig;
 import com.beiwu.forgottenrelicsplus.utils.FRDamageTypes;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -14,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -21,17 +27,17 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 public class ItemChaosCore extends FRItem implements IWarpingGear, CarriedDamageBehaviour {
 
     private static final List<Holder<MobEffect>> EFFECT_POOL = List.of(
-            MobEffects.MOVEMENT_SPEED,
-            MobEffects.MOVEMENT_SLOWDOWN,
-            MobEffects.DIG_SPEED,
-            MobEffects.DIG_SLOWDOWN,
-            MobEffects.DAMAGE_BOOST,
+            MobEffects.SPEED,
+            MobEffects.SLOWNESS,
+            MobEffects.HASTE,
+            MobEffects.MINING_FATIGUE,
+            MobEffects.STRENGTH,
             MobEffects.WITHER,
             MobEffects.WITHER,
-            MobEffects.JUMP,
-            MobEffects.CONFUSION,
+            MobEffects.JUMP_BOOST,
+            MobEffects.NAUSEA,
             MobEffects.REGENERATION,
-            MobEffects.DAMAGE_RESISTANCE,
+            MobEffects.RESISTANCE,
             MobEffects.FIRE_RESISTANCE,
             MobEffects.WATER_BREATHING,
             MobEffects.INVISIBILITY,
@@ -48,7 +54,7 @@ public class ItemChaosCore extends FRItem implements IWarpingGear, CarriedDamage
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
 
         if (level.isClientSide() || !(entity instanceof LivingEntity wearer)) {
             return;
@@ -134,16 +140,15 @@ public class ItemChaosCore extends FRItem implements IWarpingGear, CarriedDamage
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemChaosCore1.lore"));
-        tooltip.add(Component.translatable("item.ItemChaosCore2.lore"));
-        tooltip.add(Component.translatable("item.ItemChaosCore3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemChaosCore4.lore"));
-        tooltip.add(Component.translatable("item.ItemChaosCore5.lore"));
-        tooltip.add(Component.translatable("item.ItemChaosCore6.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemChaosCore7.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemChaosCore1.lore"));
+        tooltip.accept(Component.translatable("item.ItemChaosCore2.lore"));
+        tooltip.accept(Component.translatable("item.ItemChaosCore3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemChaosCore4.lore"));
+        tooltip.accept(Component.translatable("item.ItemChaosCore5.lore"));
+        tooltip.accept(Component.translatable("item.ItemChaosCore6.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemChaosCore7.lore"));
     }
 }

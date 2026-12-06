@@ -3,8 +3,10 @@ package com.beiwu.forgottenrelicsplus.utils;
 import com.leclowndu93150.thaumaturge.api.entity.trait.MobTraits;
 import com.leclowndu93150.thaumaturge.content.entity.boss.EntityThaumaturgeBoss;
 import java.util.List;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -20,7 +22,7 @@ import net.neoforged.neoforge.common.Tags;
 
 public final class SummonTargeting {
     private static final TagKey<EntityType<?>> ELITES = TagKey.create(
-            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("forgotten_relics_plus", "elite_targets"));
+            Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("forgotten_relics_plus", "elite_targets"));
 
     private SummonTargeting() {}
 
@@ -29,7 +31,7 @@ public final class SummonTargeting {
             return false;
         }
         if (owner != null && (owner.isAlliedTo(candidate)
-                || candidate instanceof TamableAnimal tame && owner.getUUID().equals(tame.getOwnerUUID()))) {
+                || candidate instanceof TamableAnimal tame && tame.isOwnedBy(owner))) {
             return false;
         }
         return candidate instanceof Enemy || isBoss(candidate)
@@ -38,12 +40,17 @@ public final class SummonTargeting {
 
     private static boolean isBoss(LivingEntity candidate) {
         return candidate instanceof EnderDragon || candidate instanceof WitherBoss
-                || candidate instanceof EntityThaumaturgeBoss || candidate.getType().is(Tags.EntityTypes.BOSSES);
+                || candidate instanceof EntityThaumaturgeBoss
+                || typeHolder(candidate).is(Tags.EntityTypes.BOSSES);
     }
 
     private static int tier(LivingEntity candidate) {
         if (isBoss(candidate)) return 2;
-        return candidate.getType().is(ELITES) || MobTraits.isChampion(candidate) ? 1 : 0;
+        return typeHolder(candidate).is(ELITES) || MobTraits.isChampion(candidate) ? 1 : 0;
+    }
+
+    private static Holder<EntityType<?>> typeHolder(LivingEntity candidate) {
+        return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(candidate.getType());
     }
 
     public static int priority(boolean aimed, boolean forward, int tier) {

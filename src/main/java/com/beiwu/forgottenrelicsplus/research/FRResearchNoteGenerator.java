@@ -13,14 +13,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 public final class FRResearchNoteGenerator {
     private FRResearchNoteGenerator() {}
 
     public static ResearchNoteData generate(
-            ResourceLocation entry, int index, AspectList anchors, int complexity, RandomSource random) {
+            Identifier entry, int index, AspectList anchors, int complexity, RandomSource random) {
         if (complexity < 2 || complexity > 8) {
             throw new IllegalArgumentException("Research note complexity must be between 2 and 8");
         }

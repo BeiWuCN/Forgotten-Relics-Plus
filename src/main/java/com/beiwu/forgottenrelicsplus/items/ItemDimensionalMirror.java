@@ -5,6 +5,7 @@ import com.beiwu.forgottenrelicsplus.config.FRConfig;
 import com.beiwu.forgottenrelicsplus.registry.FRItems;
 import com.beiwu.forgottenrelicsplus.utils.MirrorLocationData;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -15,12 +16,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -44,9 +46,9 @@ public class ItemDimensionalMirror extends FRItem implements FRRechargable {
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
 
-        return UseAnim.BOW;
+        return ItemUseAnimation.BOW;
     }
 
     @Override
@@ -83,7 +85,7 @@ public class ItemDimensionalMirror extends FRItem implements FRRechargable {
                 SoundSource.PLAYERS,
                 1.0F,
                 0.6F);
-        player.displayClientMessage(Component.translatable("message.mirror_cleared"), true);
+        player.sendOverlayMessage(Component.translatable("message.mirror_cleared"));
     }
 
     private static boolean hasStoredLocation(ItemStack stack) {
@@ -96,13 +98,11 @@ public class ItemDimensionalMirror extends FRItem implements FRRechargable {
 
     private static String storedDimension(ItemStack stack) {
         CompoundTag tag = storedTag(stack);
-        return tag.contains(TAG_DIMENSION)
-                ? tag.getString(TAG_DIMENSION)
-                : Level.OVERWORLD.location().toString();
+        return tag.getStringOr(TAG_DIMENSION, Level.OVERWORLD.identifier().toString());
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isShiftKeyDown()) {
             if (!level.isClientSide()) {
@@ -110,7 +110,7 @@ public class ItemDimensionalMirror extends FRItem implements FRRechargable {
                 tag.putInt(TAG_X, player.blockPosition().getX());
                 tag.putInt(TAG_Y, player.blockPosition().getY());
                 tag.putInt(TAG_Z, player.blockPosition().getZ());
-                tag.putString(TAG_DIMENSION, level.dimension().location().toString());
+                tag.putString(TAG_DIMENSION, level.dimension().identifier().toString());
                 stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
                 SoundHelper.play(
                         level,
@@ -123,22 +123,22 @@ public class ItemDimensionalMirror extends FRItem implements FRRechargable {
                         2.0F);
             }
             player.startUsingItem(hand);
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         if (!hasStoredLocation(stack)) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
 
         if (!FRConfig.INTERDIMENSIONAL_MIRROR.get()
-                && !storedDimension(stack).equals(level.dimension().location().toString())) {
-            return InteractionResultHolder.pass(stack);
+                && !storedDimension(stack).equals(level.dimension().identifier().toString())) {
+            return InteractionResult.PASS;
         }
         if (level.dimension() == Level.END
-                && !storedDimension(stack).equals(Level.END.location().toString())) {
-            return InteractionResultHolder.pass(stack);
+                && !storedDimension(stack).equals(Level.END.identifier().toString())) {
+            return InteractionResult.PASS;
         }
         player.startUsingItem(hand);
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -164,13 +164,13 @@ public class ItemDimensionalMirror extends FRItem implements FRRechargable {
             return;
         }
         CompoundTag tag = storedTag(stack);
-        int x = tag.getInt(TAG_X);
-        int y = tag.getInt(TAG_Y);
-        int z = tag.getInt(TAG_Z);
+        int x = tag.getIntOr(TAG_X, 0);
+        int y = tag.getIntOr(TAG_Y, 0);
+        int z = tag.getIntOr(TAG_Z, 0);
         String dimension = storedDimension(stack);
 
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
-            var targetDimension = net.minecraft.resources.ResourceLocation.tryParse(dimension);
+            var targetDimension = net.minecraft.resources.Identifier.tryParse(dimension);
             if (targetDimension == null) {
                 return;
             }
@@ -182,7 +182,14 @@ public class ItemDimensionalMirror extends FRItem implements FRRechargable {
                 return;
             }
             serverPlayer.teleportTo(
-                    target, x + 0.5D, y + 0.5D, z + 0.5D, serverPlayer.getYRot(), serverPlayer.getXRot());
+                    target,
+                    x + 0.5D,
+                    y + 0.5D,
+                    z + 0.5D,
+                    java.util.Set.of(),
+                    serverPlayer.getYRot(),
+                    serverPlayer.getXRot(),
+                    false);
 
             target.sendParticles(
                     ParticleTypesHolder.PORTAL,
@@ -210,36 +217,35 @@ public class ItemDimensionalMirror extends FRItem implements FRRechargable {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
 
         if (hasStoredLocation(stack)) {
             CompoundTag tag = storedTag(stack);
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.MirrorLoc.lore"));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.MirrorX.lore")
-                    .append(Component.literal(String.valueOf(tag.getInt(TAG_X))).withStyle(ChatFormatting.GOLD)));
-            tooltip.add(Component.translatable("item.MirrorY.lore")
-                    .append(Component.literal(String.valueOf(tag.getInt(TAG_Y))).withStyle(ChatFormatting.GOLD)));
-            tooltip.add(Component.translatable("item.MirrorZ.lore")
-                    .append(Component.literal(String.valueOf(tag.getInt(TAG_Z))).withStyle(ChatFormatting.GOLD)));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.MirrorDimension.lore")
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.MirrorLoc.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.MirrorX.lore")
+                    .append(Component.literal(String.valueOf(tag.getIntOr(TAG_X, 0))).withStyle(ChatFormatting.GOLD)));
+            tooltip.accept(Component.translatable("item.MirrorY.lore")
+                    .append(Component.literal(String.valueOf(tag.getIntOr(TAG_Y, 0))).withStyle(ChatFormatting.GOLD)));
+            tooltip.accept(Component.translatable("item.MirrorZ.lore")
+                    .append(Component.literal(String.valueOf(tag.getIntOr(TAG_Z, 0))).withStyle(ChatFormatting.GOLD)));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.MirrorDimension.lore")
                     .append(Component.literal(storedDimension(stack)).withStyle(ChatFormatting.GOLD)));
         }
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemDimensionalMirror1.lore"));
-        tooltip.add(Component.translatable("item.ItemDimensionalMirror2.lore"));
-        tooltip.add(Component.translatable("item.ItemDimensionalMirror3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemDimensionalMirror4.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemDimensionalMirror1.lore"));
+        tooltip.accept(Component.translatable("item.ItemDimensionalMirror2.lore"));
+        tooltip.accept(Component.translatable("item.ItemDimensionalMirror3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemDimensionalMirror4.lore"));
 
-        tooltip.add(Component.translatable("item.ItemDimensionalMirror5.lore"));
+        tooltip.accept(Component.translatable("item.ItemDimensionalMirror5.lore"));
     }
 
     private static final class ParticleTypesHolder {

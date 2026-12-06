@@ -1,7 +1,12 @@
 package com.beiwu.forgottenrelicsplus.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+
+import net.minecraft.server.level.ServerLevel;
+
 import com.beiwu.forgottenrelicsplus.config.FRConfig;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -10,11 +15,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
@@ -40,17 +46,17 @@ public class ItemXPTome extends FRItem {
     }
 
     private static boolean isActive(ItemStack stack) {
-        return tag(stack).getBoolean(TAG_ACTIVE);
+        return tag(stack).getBooleanOr(TAG_ACTIVE, false);
     }
 
     private static boolean isAbsorption(ItemStack stack) {
         CompoundTag tag = tag(stack);
 
-        return !tag.contains(TAG_ABSORPTION) || tag.getBoolean(TAG_ABSORPTION);
+        return !tag.contains(TAG_ABSORPTION) || tag.getBooleanOr(TAG_ABSORPTION, true);
     }
 
     private static int getStoredXp(ItemStack stack) {
-        return tag(stack).getInt(TAG_XP_STORED);
+        return tag(stack).getIntOr(TAG_XP_STORED, 0);
     }
 
     private static void setStoredXp(ItemStack stack, int amount) {
@@ -100,7 +106,7 @@ public class ItemXPTome extends FRItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slotId) {
         if (level.isClientSide() || !(entity instanceof Player player) || !isActive(stack)) {
             return;
         }
@@ -125,7 +131,7 @@ public class ItemXPTome extends FRItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide()) {
             if (!player.isShiftKeyDown()) {
@@ -145,7 +151,7 @@ public class ItemXPTome extends FRItem {
                 stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, nowActive);
             }
         }
-        return InteractionResultHolder.pass(stack);
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -155,35 +161,35 @@ public class ItemXPTome extends FRItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
         Component mode = !isActive(stack)
                 ? Component.translatable("item.ItemXPTomeDeactivated.lore")
                 : Component.translatable(isAbsorption(stack)
                         ? "item.ItemXPTomeAbsorption.lore"
                         : "item.ItemXPTomeExtraction.lore");
-        if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
-            tooltip.add(Component.translatable("item.ItemXPTome1.lore"));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.ItemXPTome2.lore"));
-            tooltip.add(Component.translatable("item.ItemXPTome3.lore"));
-            tooltip.add(Component.translatable("item.ItemXPTome4.lore"));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.ItemXPTome5.lore"));
-            tooltip.add(Component.translatable("item.ItemXPTome6.lore"));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.ItemXPTome7.lore"));
-            tooltip.add(Component.translatable("item.ItemXPTome8.lore"));
-            tooltip.add(Component.translatable("item.ItemXPTome9.lore"));
+        if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
+            tooltip.accept(Component.translatable("item.ItemXPTome1.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.ItemXPTome2.lore"));
+            tooltip.accept(Component.translatable("item.ItemXPTome3.lore"));
+            tooltip.accept(Component.translatable("item.ItemXPTome4.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.ItemXPTome5.lore"));
+            tooltip.accept(Component.translatable("item.ItemXPTome6.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.ItemXPTome7.lore"));
+            tooltip.accept(Component.translatable("item.ItemXPTome8.lore"));
+            tooltip.accept(Component.translatable("item.ItemXPTome9.lore"));
         } else {
-            tooltip.add(Component.translatable("item.FRShiftTooltip.lore"));
+            tooltip.accept(Component.translatable("item.FRShiftTooltip.lore"));
         }
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemXPTomeMode.lore").append(Component.literal(" ")).append(mode));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemXPTomeExp.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemXPTomeMode.lore").append(Component.literal(" ")).append(mode));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemXPTomeExp.lore"));
         int stored = getStoredXp(stack);
-        tooltip.add(Component.literal(String.valueOf(stored)).withStyle(ChatFormatting.GOLD)
+        tooltip.accept(Component.literal(String.valueOf(stored)).withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(" "))
                 .append(Component.translatable("item.ItemXPTomeUnits.lore"))
                 .append(Component.literal(" "))

@@ -137,11 +137,11 @@ public class EntityDarkMatterOrb extends FRHomingProjectile {
     private static void applyDebuffs(LivingEntity target, boolean outerLands) {
         if (outerLands) {
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 320, 2));
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 400, 2));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 400, 2));
             target.addEffect(new MobEffectInstance(MobEffects.WITHER, 250, 3));
         } else {
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 1));
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 1));
             target.addEffect(new MobEffectInstance(MobEffects.WITHER, 200, 0));
         }
     }

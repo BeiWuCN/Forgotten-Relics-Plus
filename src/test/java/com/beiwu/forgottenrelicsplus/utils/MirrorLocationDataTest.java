@@ -2,6 +2,7 @@ package com.beiwu.forgottenrelicsplus.utils;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +39,7 @@ class MirrorLocationDataTest {
         assertTrue(MirrorLocationData.isValid(tag));
         tag.putString("other_mod", "kept");
         MirrorLocationData.clear(tag);
-        assertEquals("kept", tag.getString("other_mod"));
+        assertEquals(Optional.of("kept"), tag.getString("other_mod"));
         assertEquals(1, tag.size());
         assertFalse(MirrorLocationData.isValid(tag));
     }

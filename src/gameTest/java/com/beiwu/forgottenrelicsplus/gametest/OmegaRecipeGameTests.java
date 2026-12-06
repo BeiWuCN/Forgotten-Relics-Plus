@@ -21,6 +21,7 @@ import java.util.Optional;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -52,7 +53,8 @@ public final class OmegaRecipeGameTests {
             nodeIngredient = Ingredient.CODEC.parse(JsonOps.INSTANCE, node).getOrThrow();
         }
         InfusionRecipe recipe = new InfusionRecipe(Ingredient.of(Items.DIAMOND), List.of(nodeIngredient),
-                AspectList.EMPTY, 0, new ItemStack(Items.EMERALD), Optional.empty());
+                AspectList.EMPTY, 0, ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.EMERALD)),
+                Optional.empty());
         ItemStack jar = nodeIngredient.getItems()[0].copy();
         assertMatches(helper, recipe, jar, "unconfigured node");
         var aer = helper.getLevel().registryAccess().registryOrThrow(IAspect.REGISTRY_KEY).getHolderOrThrow(TTAspects.AER);

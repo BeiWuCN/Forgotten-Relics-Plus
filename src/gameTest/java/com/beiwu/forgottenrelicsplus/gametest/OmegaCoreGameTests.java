@@ -48,7 +48,7 @@ public final class OmegaCoreGameTests {
         helper.assertTrue(player.getHealth() == 5, "Nonlethal health writes must remain unchanged");
         player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
         assertAlive(helper, player, "lethal damage");
-        player.kill();
+        player.kill(helper.getLevel());
         assertAlive(helper, player, "kill");
         helper.succeed();
     }
@@ -119,7 +119,7 @@ public final class OmegaCoreGameTests {
     @GameTest(template = "omega_test", templateNamespace = ForgottenRelics.MOD_ID)
     public static void deepVoidAllowsRealDeath(GameTestHelper helper) {
         Player player = carrier(helper);
-        double boundary = helper.getLevel().getMinBuildHeight() - 256.0D;
+        double boundary = helper.getLevel().getMinY() - 256.0D;
         player.setPos(0, boundary, 0);
         player.setHealth(0);
         assertAlive(helper, player, "exact void boundary");
@@ -147,11 +147,11 @@ public final class OmegaCoreGameTests {
             }
         };
         player.getInventory().setItem(0, new ItemStack(FRItems.OMEGA_CORE.get()));
-        player.setPos(0, helper.getLevel().getMinBuildHeight() - 257.0D, 0);
+        player.setPos(0, helper.getLevel().getMinY() - 257.0D, 0);
         for (int attempt = 0; attempt < 10; attempt++) player.setHealth(0);
         helper.assertTrue(notices[0] == 1 && actionbar[0], "Revocation must use the actionbar and not spam");
         helper.assertTrue("message.forgotten_relics_plus.omega_revoked".equals(key[0]), "Wrong revocation message");
-        player.setPos(0, helper.getLevel().getMinBuildHeight(), 0);
+        player.setPos(0, helper.getLevel().getMinY(), 0);
         player.setHealth(0);
         assertAlive(helper, player, "return above void limit");
         player.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER);

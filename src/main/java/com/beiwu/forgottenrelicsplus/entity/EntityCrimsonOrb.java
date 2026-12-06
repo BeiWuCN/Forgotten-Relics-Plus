@@ -142,8 +142,8 @@ public class EntityCrimsonOrb extends FRHomingProjectile {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isInvulnerableToBase(source)) {
             return false;
         }
         markHurt();
@@ -152,7 +152,7 @@ public class EntityCrimsonOrb extends FRHomingProjectile {
             return false;
         }
         setDeltaMovement(attacker.getLookAngle().scale(0.9D));
-        SoundHelper.play(level(), getX(), getY(), getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS,
+        SoundHelper.play(level, getX(), getY(), getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS,
                 1.0F, 1.0F + (random.nextFloat() - random.nextFloat()) * 0.2F);
         return true;
     }

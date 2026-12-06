@@ -5,6 +5,7 @@ import com.beiwu.forgottenrelicsplus.api.IncomingDamageBehaviour;
 import com.beiwu.forgottenrelicsplus.api.WearerTickBehaviour;
 import com.beiwu.forgottenrelicsplus.config.FRConfig;
 import com.beiwu.forgottenrelicsplus.utils.FRDamageTypes;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -14,6 +15,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
@@ -76,7 +78,7 @@ public class ItemDarkSunRing extends FRCurioItem
         }
 
         if (event.getAmount() > FRConfig.DARK_SUN_RING_DAMAGE_CAP.get() && !FRDamageTypes.isAbsolute(source)) {
-            wearer.displayClientMessage(Component.translatable("notification.overdamage_block"), true);
+            wearer.sendOverlayMessage(Component.translatable("notification.overdamage_block"));
             event.setCanceled(true);
             return;
         }
@@ -88,23 +90,22 @@ public class ItemDarkSunRing extends FRCurioItem
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemDarkSunRing1.lore"));
-        tooltip.add(Component.translatable(
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemDarkSunRing1.lore"));
+        tooltip.accept(Component.translatable(
                 "item.ItemDarkSunRing2_1.lore", Math.round(FRConfig.DARK_SUN_RING_DAMAGE_CAP.get())));
-        tooltip.add(Component.translatable("item.ItemDarkSunRing3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable(
+        tooltip.accept(Component.translatable("item.ItemDarkSunRing3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable(
                 "item.ItemDarkSunRing4.lore", Math.round(FRConfig.DARK_SUN_RING_DEFLECT_CHANCE.get() * 100.0D)));
-        tooltip.add(Component.translatable("item.ItemDarkSunRing5.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemDarkSunRing6.lore"));
-        tooltip.add(Component.translatable("item.ItemDarkSunRing7.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemDarkSunRing8.lore"));
-        tooltip.add(Component.translatable("item.ItemDarkSunRing9.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.FRRing.lore"));
+        tooltip.accept(Component.translatable("item.ItemDarkSunRing5.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemDarkSunRing6.lore"));
+        tooltip.accept(Component.translatable("item.ItemDarkSunRing7.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemDarkSunRing8.lore"));
+        tooltip.accept(Component.translatable("item.ItemDarkSunRing9.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.FRRing.lore"));
     }
 }

@@ -2,7 +2,7 @@ package com.beiwu.forgottenrelicsplus.registry;
 
 import com.beiwu.forgottenrelicsplus.ForgottenRelics;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -23,7 +23,7 @@ public final class FRSounds {
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
-                ResourceLocation.fromNamespaceAndPath(ForgottenRelics.MOD_ID, name)));
+                Identifier.fromNamespaceAndPath(ForgottenRelics.MOD_ID, name)));
     }
 
     public static void register(IEventBus modBus) {

@@ -1,6 +1,7 @@
 package com.beiwu.forgottenrelicsplus.utils;
 
 import java.util.function.Consumer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -20,7 +21,9 @@ public final class FRWornItems {
                 }
             }
         });
-        for (ItemStack armor : player.getInventory().armor) {
+        for (EquipmentSlot slot : new EquipmentSlot[] {
+                EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack armor = player.getItemBySlot(slot);
             if (!armor.isEmpty()) {
                 action.accept(armor);
             }

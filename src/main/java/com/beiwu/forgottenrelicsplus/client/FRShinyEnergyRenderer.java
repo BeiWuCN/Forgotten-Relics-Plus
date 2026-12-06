@@ -1,17 +1,14 @@
 package com.beiwu.forgottenrelicsplus.client;
 
-import com.beiwu.forgottenrelicsplus.ForgottenRelics;
 import com.beiwu.forgottenrelicsplus.entity.EntityShinyEnergy;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 
-public class FRShinyEnergyRenderer extends EntityRenderer<EntityShinyEnergy> {
-
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            ForgottenRelics.MOD_ID, "textures/entity/fr_orb.png");
+public class FRShinyEnergyRenderer extends EntityRenderer<EntityShinyEnergy, EntityRenderState> {
 
     public FRShinyEnergyRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -19,13 +16,13 @@ public class FRShinyEnergyRenderer extends EntityRenderer<EntityShinyEnergy> {
     }
 
     @Override
-    public void render(EntityShinyEnergy entity, float entityYaw, float partialTicks, PoseStack poseStack,
-                       MultiBufferSource buffers, int packedLight) {
-
+    public EntityRenderState createRenderState() {
+        return new EntityRenderState();
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityShinyEnergy entity) {
-        return TEXTURE;
+    public void submit(EntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
+                       CameraRenderState camera) {
+
     }
 }

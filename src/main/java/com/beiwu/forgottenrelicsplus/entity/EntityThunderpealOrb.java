@@ -79,8 +79,8 @@ public class EntityThunderpealOrb extends FRHomingProjectile {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isInvulnerableToBase(source)) {
             return false;
         }
         markHurt();

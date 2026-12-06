@@ -10,7 +10,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,6 +29,8 @@ import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -318,8 +319,8 @@ public class EntityBabylonWeapon extends FRHomingProjectile {
 
         FRParticles.serverWispBurst(level, center.x, center.y, center.z,
                 0.0F,
-                (float) (0.8D + level.random.nextDouble() * 0.2D),
-                (float) (0.4D + level.random.nextDouble() * 0.6D),
+                (float) (0.8D + level.getRandom().nextDouble() * 0.2D),
+                (float) (0.4D + level.getRandom().nextDouble() * 0.6D),
                 1.5F, 1.0F, 1, 0.0D, 0.0D);
         level.sendParticles(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, WISP_COLOR),
                 center.x, center.y, center.z, 24, 0.5D, 0.5D, 0.5D, 0.1D);
@@ -364,7 +365,7 @@ public class EntityBabylonWeapon extends FRHomingProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt(TAG_VARIETY, getVariety());
         tag.putInt(TAG_CHARGE_TICKS, getChargeTicks());
@@ -374,13 +375,13 @@ public class EntityBabylonWeapon extends FRHomingProjectile {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        setVariety(tag.getInt(TAG_VARIETY));
-        setChargeTicks(tag.getInt(TAG_CHARGE_TICKS));
-        setLiveTicks(tag.getInt(TAG_LIVE_TICKS));
-        setDelay(tag.getInt(TAG_DELAY));
-        setRotation(tag.getFloat(TAG_ROTATION));
+        setVariety(tag.getIntOr(TAG_VARIETY, 0));
+        setChargeTicks(tag.getIntOr(TAG_CHARGE_TICKS, 0));
+        setLiveTicks(tag.getIntOr(TAG_LIVE_TICKS, 0));
+        setDelay(tag.getIntOr(TAG_DELAY, 0));
+        setRotation(tag.getFloatOr(TAG_ROTATION, 0.0F));
     }
 
     private static Vec3 rotateY(Vec3 vector, double degrees) {

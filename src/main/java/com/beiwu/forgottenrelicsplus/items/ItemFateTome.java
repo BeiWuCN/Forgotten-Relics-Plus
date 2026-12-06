@@ -1,5 +1,7 @@
 package com.beiwu.forgottenrelicsplus.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+
 import com.beiwu.forgottenrelicsplus.api.DeathPreventionBehaviour;
 import com.beiwu.forgottenrelicsplus.api.FRRechargable;
 import com.beiwu.forgottenrelicsplus.client.FRParticles;
@@ -12,6 +14,7 @@ import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.function.Consumer;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -27,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -64,7 +68,7 @@ public class ItemFateTome extends FRItem implements FRRechargable, IWarpingGear,
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
         if (level.isClientSide() || !(entity instanceof Player player)) {
             return;
         }
@@ -74,7 +78,7 @@ public class ItemFateTome extends FRItem implements FRRechargable, IWarpingGear,
             int remaining = cooldown - 1;
             stack.set(FRDataComponents.FATE_COOLDOWN.get(), remaining);
             if (remaining == 0) {
-                player.displayClientMessage(Component.translatable("notification.fate_cooldown_over"), true);
+                player.sendOverlayMessage(Component.translatable("notification.fate_cooldown_over"));
             }
         }
 
@@ -91,7 +95,7 @@ public class ItemFateTome extends FRItem implements FRRechargable, IWarpingGear,
             return;
         }
 
-        if (!RechargeAccess.spendVis(stack, getVisCost())) {
+        if (!RechargeAccess.consumeCharge(stack, null, getVisCost())) {
             return;
         }
 
@@ -112,7 +116,7 @@ public class ItemFateTome extends FRItem implements FRRechargable, IWarpingGear,
     private static void applyFateEffects(Player player) {
         if (player.getRandom().nextDouble() <= FRConfig.TOME_OF_BROKEN_FATES_BUFF_CHANCE.get()) {
 
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 2));
+            player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 2));
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 500, 1));
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000, 0));
         } else {
@@ -133,8 +137,8 @@ public class ItemFateTome extends FRItem implements FRRechargable, IWarpingGear,
                     y,
                     player.getZ(),
                     0.0F,
-                    (float) (0.8D + server.random.nextDouble() * 0.2D),
-                    (float) (0.4D + server.random.nextDouble() * 0.6D),
+                    (float) (0.8D + server.getRandom().nextDouble() * 0.2D),
+                    (float) (0.4D + server.getRandom().nextDouble() * 0.6D),
                     1.25F,
                     1.0F,
                     1,
@@ -218,30 +222,29 @@ public class ItemFateTome extends FRItem implements FRRechargable, IWarpingGear,
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.FateTome1.lore"));
-        tooltip.add(Component.translatable("item.FateTome2.lore"));
-        tooltip.add(Component.translatable("item.FateTome3.lore"));
-        tooltip.add(Component.translatable("item.FateTome4.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.FateTome1.lore"));
+        tooltip.accept(Component.translatable("item.FateTome2.lore"));
+        tooltip.accept(Component.translatable("item.FateTome3.lore"));
+        tooltip.accept(Component.translatable("item.FateTome4.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
         if (FRConfig.TOME_OF_BROKEN_FATES_COOLDOWN_MAX.get() != 0) {
-            tooltip.add(Component.translatable(
+            tooltip.accept(Component.translatable(
                     "item.FateTome5.lore",
                     FRConfig.TOME_OF_BROKEN_FATES_COOLDOWN_MIN.get(),
                     FRConfig.TOME_OF_BROKEN_FATES_COOLDOWN_MAX.get()));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
         }
-        tooltip.add(Component.translatable("item.FateTome6.lore"));
-        tooltip.add(Component.translatable("item.FateTome7.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.FateTome8.lore"));
-        tooltip.add(Component.translatable("item.FateTome9.lore"));
+        tooltip.accept(Component.translatable("item.FateTome6.lore"));
+        tooltip.accept(Component.translatable("item.FateTome7.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.FateTome8.lore"));
+        tooltip.accept(Component.translatable("item.FateTome9.lore"));
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
         int cooldown = stack.getOrDefault(FRDataComponents.FATE_COOLDOWN.get(), 0);
         if (cooldown <= 0) {
             return;
@@ -249,8 +252,8 @@ public class ItemFateTome extends FRItem implements FRRechargable, IWarpingGear,
         double seconds = BigDecimal.valueOf(cooldown / 20.0D)
                 .setScale(1, RoundingMode.HALF_UP)
                 .doubleValue();
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable(
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable(
                         "item.FRCode" + ThreadLocalRandom.current().nextInt(1, 16) + ".lore")
                 .append(Component.translatable("item.FateTomeCooldown.lore"))
                 .append(" " + seconds + " ")

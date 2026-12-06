@@ -4,7 +4,8 @@ import com.beiwu.forgottenrelicsplus.ForgottenRelics;
 import com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat;
 import java.util.List;
 import com.google.gson.JsonParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -34,12 +35,12 @@ public final class BotaniaCompatGameTests {
         var bossType = BuiltInRegistries.ENTITY_TYPE.stream()
                 .filter(type -> BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals("botania"))
                 .filter(type -> {
-                    var entity = type.create(helper.getLevel());
+                    var entity = type.create(helper.getLevel(), EntitySpawnReason.STRUCTURE);
                     return entity != null && backend.isGaiaGuardian(entity);
                 }).findFirst();
         helper.assertTrue(bossType.isPresent(), "Botania Gaia Guardian detection failed");
-        var first = EntityType.ZOMBIE.create(helper.getLevel());
-        var second = EntityType.ZOMBIE.create(helper.getLevel());
+        var first = EntityType.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.STRUCTURE);
+        var second = EntityType.ZOMBIE.create(helper.getLevel(), EntitySpawnReason.STRUCTURE);
         helper.assertTrue(!backend.isGaiaGuardian(first), "Ordinary mobs must not count as Gaia Guardians");
         backend.brainwash(first, List.of(first, second));
         helper.assertTrue(first.getLastHurtByMob() == second, "Terror Crown brainwashing did not select the other mob");
@@ -60,24 +61,24 @@ public final class BotaniaCompatGameTests {
                 var json = JsonParser.parseReader(reader).getAsJsonObject();
                 if (json.has("neoforge:conditions")) continue;
                 var path = resource.getKey().getPath();
-                var id = ResourceLocation.fromNamespaceAndPath(ForgottenRelics.MOD_ID,
+                var id = Identifier.fromNamespaceAndPath(ForgottenRelics.MOD_ID,
                         path.substring("recipe/".length(), path.length() - ".json".length()));
                 helper.assertTrue(level.getRecipeManager().byKey(id).isPresent(), "Missing loaded relic recipe: " + id);
                 checked++;
             }
         }
         helper.assertTrue(checked == 35, "Expected 35 unconditional relic recipes, got " + checked);
-        var aspectMap = ResourceLocation.fromNamespaceAndPath("thaumaturge", "data_maps/item/base_aspects.json");
+        var aspectMap = Identifier.fromNamespaceAndPath("thaumaturge", "data_maps/item/base_aspects.json");
         try (var reader = level.getServer().getResourceManager().getResourceOrThrow(aspectMap).openAsReader()) {
             var values = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("values");
             for (var entry : values.entrySet()) {
                 if (!entry.getKey().startsWith("botania:")) continue;
                 if (entry.getValue().isJsonObject()
                         && entry.getValue().getAsJsonObject().has("neoforge:conditions")) continue;
-                helper.assertTrue(BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(entry.getKey())).isPresent(),
+                helper.assertTrue(BuiltInRegistries.ITEM.getOptional(Identifier.parse(entry.getKey())).isPresent(),
                         "Missing Botania aspect item: " + entry.getKey());
-                var id = ResourceLocation.parse(entry.getKey());
-                if (BuiltInRegistries.ITEM.get(id) instanceof BlockItem blockItem) {
+                var id = Identifier.parse(entry.getKey());
+                if (BuiltInRegistries.ITEM.getOptional(id).orElse(null) instanceof BlockItem blockItem) {
                     var stateJson = new com.google.gson.JsonObject();
                     // Some 457 BlockItems (petals) use a different block ID than their item ID.
                     var savedId = BotaniaCompat.isRevived() ? id : BuiltInRegistries.BLOCK.getKey(blockItem.getBlock());

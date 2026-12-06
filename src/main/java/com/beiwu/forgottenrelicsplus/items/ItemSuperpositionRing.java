@@ -8,7 +8,9 @@ import com.beiwu.forgottenrelicsplus.utils.CurioHelper;
 import com.beiwu.forgottenrelicsplus.utils.FRDamageTypes;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
 import java.util.ArrayList;
+import java.util.function.Consumer;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +20,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -86,13 +89,14 @@ public class ItemSuperpositionRing extends FRCurioItem implements WearerTickBeha
 
         Vec3 here = self.position();
         Vec3 there = other.position();
-        ServerLevel hereLevel = self.serverLevel();
-        ServerLevel thereLevel = other.serverLevel();
+        ServerLevel hereLevel = self.level();
+        ServerLevel thereLevel = other.level();
 
         float pitch = (float) (0.8D + Math.random() * 0.2D);
 
-        other.teleportTo(hereLevel, here.x, here.y, here.z, other.getYRot(), other.getXRot());
-        self.teleportTo(thereLevel, there.x, there.y, there.z, self.getYRot(), self.getXRot());
+        other.teleportTo(
+                hereLevel, here.x, here.y, here.z, Set.of(), other.getYRot(), other.getXRot(), false);
+        self.teleportTo(thereLevel, there.x, there.y, there.z, Set.of(), self.getYRot(), self.getXRot(), false);
 
         SoundHelper.play(hereLevel, here.x, here.y, here.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, pitch);
         SoundHelper.play(thereLevel, there.x, there.y, there.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, pitch);
@@ -115,14 +119,14 @@ public class ItemSuperpositionRing extends FRCurioItem implements WearerTickBeha
     }
 
     @Override
-    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemSuperpositionRing1.lore"));
-        tooltip.add(Component.translatable("item.ItemSuperpositionRing2.lore"));
-        tooltip.add(Component.translatable("item.ItemSuperpositionRing3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemSuperpositionRing4.lore"));
-        tooltip.add(Component.translatable("item.ItemSuperpositionRing5.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.FRRing.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemSuperpositionRing1.lore"));
+        tooltip.accept(Component.translatable("item.ItemSuperpositionRing2.lore"));
+        tooltip.accept(Component.translatable("item.ItemSuperpositionRing3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemSuperpositionRing4.lore"));
+        tooltip.accept(Component.translatable("item.ItemSuperpositionRing5.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.FRRing.lore"));
     }
 }

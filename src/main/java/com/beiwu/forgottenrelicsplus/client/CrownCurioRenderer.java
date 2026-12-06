@@ -2,8 +2,6 @@ package com.beiwu.forgottenrelicsplus.client;
 
 import com.beiwu.forgottenrelicsplus.ForgottenRelics;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -13,11 +11,13 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -27,9 +27,9 @@ import top.theillusivec4.curios.api.client.ICurioRenderer;
 public final class CrownCurioRenderer implements ICurioRenderer {
 
     public static final ModelLayerLocation CROWN_LAYER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(ForgottenRelics.MOD_ID, "terror_crown"), "main");
+            Identifier.fromNamespaceAndPath(ForgottenRelics.MOD_ID, "terror_crown"), "main");
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             ForgottenRelics.MOD_ID, "textures/armor/crown_prs.png");
 
     private static final float CROWN_THICKNESS = 3.0F;
@@ -48,19 +48,17 @@ public final class CrownCurioRenderer implements ICurioRenderer {
     }
 
     @Override
-    public <T extends LivingEntity, M extends EntityModel<T>> void render(
+    public <S extends LivingEntityRenderState, M extends EntityModel<? super S>> void render(
             ItemStack stack,
             SlotContext slotContext,
             PoseStack poseStack,
-            RenderLayerParent<T, M> renderLayerParent,
-            MultiBufferSource buffers,
+            SubmitNodeCollector collector,
             int light,
-            float limbSwing,
-            float limbSwingAmount,
-            float partialTicks,
-            float ageInTicks,
-            float netHeadYaw,
-            float headPitch) {
+            S renderState,
+            RenderLayerParent<S, M> renderLayerParent,
+            EntityRendererProvider.Context context,
+            float yRot,
+            float xRot) {
 
         if (!(renderLayerParent.getModel() instanceof HumanoidModel<?> humanoid)) {
             return;
@@ -77,14 +75,14 @@ public final class CrownCurioRenderer implements ICurioRenderer {
         if (!wearer.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
             poseStack.translate(0.0F, -1.0F / 16.0F, 0.0F);
         }
-        VertexConsumer buffer = buffers.getBuffer(RenderType.armorCutoutNoCull(TEXTURE));
-        crown().render(poseStack, buffer, light, OverlayTexture.NO_OVERLAY);
+        collector.submitModelPart(crown(context), poseStack, RenderTypes.armorCutoutNoCull(TEXTURE), light,
+                OverlayTexture.NO_OVERLAY, null);
         poseStack.popPose();
     }
 
-    private ModelPart crown() {
+    private ModelPart crown(EntityRendererProvider.Context context) {
         if (crown == null) {
-            crown = Minecraft.getInstance().getEntityModels().bakeLayer(CROWN_LAYER).getChild("crown");
+            crown = context.bakeLayer(CROWN_LAYER).getChild("crown");
         }
         return crown;
     }

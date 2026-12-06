@@ -1,25 +1,30 @@
 package com.beiwu.forgottenrelicsplus.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+
+import net.minecraft.server.level.ServerLevel;
+
 import com.beiwu.forgottenrelicsplus.config.FRConfig;
 import com.beiwu.forgottenrelicsplus.registry.FRDataComponents;
 import com.beiwu.forgottenrelicsplus.registry.FRItems;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import java.util.ArrayList;
+import java.util.function.Consumer;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
@@ -74,7 +79,7 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (!level.isClientSide()) {
@@ -118,15 +123,15 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
                         SoundEvents.EXPERIENCE_ORB_PICKUP,
                         SoundSource.PLAYERS,
                         1.0F,
-                        (float) (0.8D + level.random.nextDouble() * 0.2D));
+                        (float) (0.8D + level.getRandom().nextDouble() * 0.2D));
             }
         }
 
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slotId) {
         if (level.isClientSide() || !(entity instanceof Player player)) {
             return;
         }
@@ -147,11 +152,11 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
     public static void consumeStuff(Player player, List<ItemStack> bound, int mode) {
         Inventory inventory = player.getInventory();
 
-        int size = inventory.items.size();
+        int size = inventory.getNonEquipmentItems().size();
 
         int filledStacks = 0;
         for (int slot = 0; slot < size; slot++) {
-            if (!inventory.items.get(slot).isEmpty()) {
+            if (!inventory.getItem(slot).isEmpty()) {
                 filledStacks++;
             }
         }
@@ -168,7 +173,7 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
 
         boolean any = false;
         for (int slot = 0; slot < size; slot++) {
-            if (!inventory.items.get(slot).isEmpty() && !isOblivionStone(inventory.items.get(slot))) {
+            if (!inventory.getItem(slot).isEmpty() && !isOblivionStone(inventory.getItem(slot))) {
                 any = true;
                 break;
             }
@@ -178,7 +183,7 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
         }
         for (ItemStack entry : bound) {
             for (int slot = 0; slot < size; slot++) {
-                ItemStack candidate = inventory.items.get(slot);
+                ItemStack candidate = inventory.getItem(slot);
                 if (candidate.isEmpty() || isOblivionStone(candidate)) {
                     continue;
                 }
@@ -197,8 +202,8 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
             }
             int keep = slots.get(0);
             for (int slot : slots) {
-                if (inventory.items.get(slot).getCount()
-                        > inventory.items.get(keep).getCount()) {
+                if (inventory.getItem(slot).getCount()
+                        > inventory.getItem(keep).getCount()) {
                     keep = slot;
                 }
             }
@@ -221,8 +226,8 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
             }
             int target = slots.get(0);
             for (int slot : slots) {
-                int current = inventory.items.get(slot).getCount();
-                int best = inventory.items.get(target).getCount();
+                int current = inventory.getItem(slot).getCount();
+                int best = inventory.getItem(target).getCount();
                 if (current < best || (current == best && slot > target)) {
                     target = slot;
                 }
@@ -235,7 +240,7 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
     private static List<Integer> matchingSlots(Inventory inventory, ItemStack entry, int size) {
         List<Integer> slots = new ArrayList<>();
         for (int slot = 0; slot < size; slot++) {
-            ItemStack candidate = inventory.items.get(slot);
+            ItemStack candidate = inventory.getItem(slot);
             if (candidate.isEmpty() || isOblivionStone(candidate)) {
                 continue;
             }
@@ -251,48 +256,48 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (Screen.hasShiftDown()) {
-            tooltip.add(Component.translatable("item.OblivionStone1.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone2.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone2_more.lore"));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone3.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone4.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone5.lore"));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone6.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone7.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone8.lore"));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone9.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone10.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone11.lore"));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone12.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone13.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone14.lore"));
-            tooltip.add(Component.translatable("item.OblivionStone15.lore"));
-        } else if (Screen.hasControlDown()) {
-            tooltip.add(Component.translatable("item.OblivionStoneCtrlList.lore"));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
+            tooltip.accept(Component.translatable("item.OblivionStone1.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone2.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone2_more.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone3.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone4.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone5.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone6.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone7.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone8.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone9.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone10.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone11.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone12.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone13.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone14.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStone15.lore"));
+        } else if (net.minecraft.client.Minecraft.getInstance().hasControlDown()) {
+            tooltip.accept(Component.translatable("item.OblivionStoneCtrlList.lore"));
             addBoundListTooltip(stack, tooltip);
         } else {
-            tooltip.add(Component.translatable("item.FRShiftTooltip.lore"));
-            tooltip.add(Component.translatable("item.OblivionStoneCtrlTooltip.lore"));
-            tooltip.add(Component.translatable("item.FREmpty.lore"));
+            tooltip.accept(Component.translatable("item.FRShiftTooltip.lore"));
+            tooltip.accept(Component.translatable("item.OblivionStoneCtrlTooltip.lore"));
+            tooltip.accept(Component.translatable("item.FREmpty.lore"));
             int mode = getMode(stack);
             Component modeName = mode < INACTIVE_OFFSET
                     ? Component.translatable("item.OblivionMode" + mode + ".lore")
                     : Component.translatable("item.OblivionStoneDeactivated.lore");
-            tooltip.add(Component.translatable("item.OblivionStoneMode.lore")
+            tooltip.accept(Component.translatable("item.OblivionStoneMode.lore")
                     .append(" ")
                     .append(modeName));
         }
 
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
     }
 
-    private static void addBoundListTooltip(ItemStack stack, List<Component> tooltip) {
+    private static void addBoundListTooltip(ItemStack stack, Consumer<Component> tooltip) {
         List<ItemStack> bound = getBoundItems(stack);
         if (bound.isEmpty()) {
             return;
@@ -300,13 +305,13 @@ public class ItemOblivionStone extends FRItem implements IWarpingGear {
         int softCap = FRConfig.OBLIVION_STONE_SOFT_CAP.get();
         if (bound.size() <= softCap) {
             for (ItemStack entry : bound) {
-                tooltip.add(Component.literal(" - " + entry.getHoverName().getString())
+                tooltip.accept(Component.literal(" - " + entry.getHoverName().getString())
                         .withStyle(ChatFormatting.GOLD));
             }
         } else {
             for (int i = 0; i < softCap; i++) {
                 ItemStack entry = bound.get(ThreadLocalRandom.current().nextInt(bound.size()));
-                tooltip.add(Component.literal(" - " + entry.getHoverName().getString())
+                tooltip.accept(Component.literal(" - " + entry.getHoverName().getString())
                         .withStyle(ChatFormatting.GOLD));
             }
         }

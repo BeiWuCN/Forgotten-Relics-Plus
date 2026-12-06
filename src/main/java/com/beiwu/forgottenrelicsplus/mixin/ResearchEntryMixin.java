@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = ResearchEntry.class, remap = false)
 public abstract class ResearchEntryMixin {
     @ModifyArg(
-            method = "lambda$static$5",
+            method = "lambda$static$0",
             at =
                     @At(
                             value = "INVOKE",
@@ -27,7 +27,7 @@ public abstract class ResearchEntryMixin {
             ResearchEntry entry, CallbackInfoReturnable<DataResult<ResearchEntry>> callback) {
         boolean ours = entry.category()
                 .unwrapKey()
-                .map(key -> key.location().getNamespace().equals(ForgottenRelics.MOD_ID))
+                .map(key -> key.identifier().getNamespace().equals(ForgottenRelics.MOD_ID))
                 .orElse(false);
         if (!ours && entry.complexity() > 3) {
             callback.setReturnValue(DataResult.error(() -> "Research complexity exceeds the upstream maximum of 3"));

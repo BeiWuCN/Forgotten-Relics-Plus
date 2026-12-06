@@ -7,6 +7,7 @@ import com.beiwu.forgottenrelicsplus.utils.FRDamageTypes;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -14,12 +15,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -51,24 +53,24 @@ public class ItemGhastlySkull extends FRItem implements FRRechargable, IWarpingG
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (level.isClientSide()) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         if (CooldownHelper.isOnCooldown(player)) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         float before = player.getHealth();
         if (before < FRConfig.GHASTLY_SKULL_MIN_HEALTH.get()) {
-            player.displayClientMessage(Component.translatable("item.ItemGhastlySkullFail.lore"), true);
-            return InteractionResultHolder.fail(stack);
+            player.sendOverlayMessage(Component.translatable("item.ItemGhastlySkullFail.lore"));
+            return InteractionResult.FAIL;
         }
-        if (!RechargeAccess.spendVis(stack, getVisCost())) {
-            player.displayClientMessage(Component.translatable("item.ItemGhastlySkullNoVis.lore"), true);
-            return InteractionResultHolder.fail(stack);
+        if (!RechargeAccess.consumeCharge(stack, null, getVisCost())) {
+            player.sendOverlayMessage(Component.translatable("item.ItemGhastlySkullNoVis.lore"));
+            return InteractionResult.FAIL;
         }
 
         Vec3 eye = player.getEyePosition(1.0F);
@@ -100,7 +102,7 @@ public class ItemGhastlySkull extends FRItem implements FRRechargable, IWarpingG
                 0.6F);
         CooldownHelper.setCooldown(player, FRConfig.GHASTLY_SKULL_COOLDOWN.get());
         player.swing(hand, true);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     private static Vec3 findImpactPoint(Level level, Player player, Vec3 eye, int range) {
@@ -124,7 +126,8 @@ public class ItemGhastlySkull extends FRItem implements FRRechargable, IWarpingG
             if (target.distanceToSqr(center) > radius * radius) {
                 continue;
             }
-            if (target.hurt(FRDamageTypes.source(level, FRDamageTypes.SOUL_DRAIN), damage)) {
+            if (target.hurtServer(
+                    serverLevel, FRDamageTypes.source(level, FRDamageTypes.SOUL_DRAIN), damage)) {
                 hits++;
             }
             target.addEffect(new MobEffectInstance(
@@ -171,10 +174,9 @@ public class ItemGhastlySkull extends FRItem implements FRRechargable, IWarpingG
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemGhastlySkull1.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemGhastlySkull2.lore", getVisCost()));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemGhastlySkull1.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemGhastlySkull2.lore", getVisCost()));
     }
 }

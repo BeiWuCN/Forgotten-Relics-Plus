@@ -6,7 +6,7 @@ import com.beiwu.forgottenrelicsplus.items.ItemTelekinesisTome;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -14,7 +14,7 @@ public record TelekinesisLeftClickPayload() implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<TelekinesisLeftClickPayload> TYPE =
             new CustomPacketPayload.Type<>(
-                    ResourceLocation.fromNamespaceAndPath(ForgottenRelics.MOD_ID, "telekinesis_left_click"));
+                    Identifier.fromNamespaceAndPath(ForgottenRelics.MOD_ID, "telekinesis_left_click"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TelekinesisLeftClickPayload> CODEC =
             StreamCodec.of((buffer, payload) -> {

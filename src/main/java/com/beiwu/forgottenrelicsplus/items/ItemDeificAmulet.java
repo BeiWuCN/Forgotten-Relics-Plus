@@ -7,6 +7,7 @@ import com.beiwu.forgottenrelicsplus.config.FRConfig;
 import com.beiwu.forgottenrelicsplus.registry.FRDataComponents;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
 import java.util.ArrayList;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
@@ -45,7 +47,7 @@ public class ItemDeificAmulet extends FRCurioItem
         if (wearer.getAirSupply() <= 0) {
 
             int cost = (int) (FRConfig.DEIFIC_AMULET_VIS_COST.get() * FRConfig.DEIFIC_AMULET_VIS_MULT.get());
-            if (RechargeAccess.spendVis(stack, cost)) {
+            if (RechargeAccess.consumeCharge(stack, null, cost)) {
                 wearer.setAirSupply(FRConfig.DEIFIC_AMULET_AIR_SUPPLY.get());
             }
         }
@@ -92,23 +94,22 @@ public class ItemDeificAmulet extends FRCurioItem
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 
         if (FRConfig.DEIFIC_AMULET_EFFECT_IMMUNITY.get()) {
-            tooltip.add(Component.translatable(
+            tooltip.accept(Component.translatable(
                     FRConfig.DEIFIC_AMULET_ONLY_NEGATES_DEBUFFS.get()
                             ? "item.ItemDeificAmulet1_alt.lore"
                             : "item.ItemDeificAmulet1.lore"));
         }
-        tooltip.add(Component.translatable("item.ItemDeificAmulet2.lore"));
+        tooltip.accept(Component.translatable("item.ItemDeificAmulet2.lore"));
         if (FRConfig.DEIFIC_AMULET_INVINCIBILITY.get()) {
-            tooltip.add(Component.translatable("item.ItemDeificAmulet3.lore"));
+            tooltip.accept(Component.translatable("item.ItemDeificAmulet3.lore"));
         }
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemDeificAmulet4.lore"));
-        tooltip.add(Component.translatable("item.ItemDeificAmulet5.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.FRAmulet.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemDeificAmulet4.lore"));
+        tooltip.accept(Component.translatable("item.ItemDeificAmulet5.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.FRAmulet.lore"));
     }
 }

@@ -8,16 +8,18 @@ import com.beiwu.forgottenrelicsplus.registry.FRItems;
 import com.beiwu.forgottenrelicsplus.utils.CurioHelper;
 import com.beiwu.forgottenrelicsplus.utils.FRDamageTypes;
 import com.google.common.collect.Multimap;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import top.theillusivec4.curios.api.SlotContext;
@@ -35,7 +37,7 @@ public class ItemAncientAegis extends FRCurioItem
 
     @Override
     protected void fillAttributeModifiers(Multimap<Holder<Attribute>, AttributeModifier> modifiers,
-                                          SlotContext slotContext, ItemStack stack, ResourceLocation id) {
+                                          SlotContext slotContext, ItemStack stack, Identifier id) {
         modifiers.put(Attributes.KNOCKBACK_RESISTANCE,
                 new AttributeModifier(id, FRConfig.ANCIENT_AEGIS_KNOCKBACK_RESISTANCE.get(),
                         AttributeModifier.Operation.ADD_VALUE));
@@ -86,16 +88,16 @@ public class ItemAncientAegis extends FRCurioItem
     }
 
     @Override
-    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 
-        tooltip.add(Component.translatable("item.ItemAncientAegis1.lore",
+        tooltip.accept(Component.translatable("item.ItemAncientAegis1.lore",
                 Math.round(FRConfig.ANCIENT_AEGIS_DAMAGE_REDUCTION.get() * 100.0D)));
-        tooltip.add(Component.translatable("item.ItemAncientAegis2.lore"));
-        tooltip.add(Component.translatable("item.ItemAncientAegis3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemAncientAegis4.lore"));
-        tooltip.add(Component.translatable("item.ItemAncientAegis5.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.FRBelt.lore"));
+        tooltip.accept(Component.translatable("item.ItemAncientAegis2.lore"));
+        tooltip.accept(Component.translatable("item.ItemAncientAegis3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemAncientAegis4.lore"));
+        tooltip.accept(Component.translatable("item.ItemAncientAegis5.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.FRBelt.lore"));
     }
 }

@@ -2,11 +2,13 @@ package com.beiwu.forgottenrelicsplus.items;
 
 import com.beiwu.forgottenrelicsplus.registry.FRItems;
 import com.beiwu.forgottenrelicsplus.utils.CurioHelper;
+import java.util.function.Consumer;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 
 public class ItemRingOfDiscord extends FRCurioItem {
@@ -44,13 +46,13 @@ public class ItemRingOfDiscord extends FRCurioItem {
     }
 
     @Override
-    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.ItemDiscordRing1.lore"));
-        tooltip.add(Component.translatable("item.ItemDiscordRing2.lore"));
-        tooltip.add(Component.translatable("item.ItemDiscordRing3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.ItemDiscordRing1.lore"));
+        tooltip.accept(Component.translatable("item.ItemDiscordRing2.lore"));
+        tooltip.accept(Component.translatable("item.ItemDiscordRing3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
 
-        tooltip.add(Component.translatable("item.ItemDiscordRing4.lore")
+        tooltip.accept(Component.translatable("item.ItemDiscordRing4.lore")
                 .append(" ")
                 .append(keyHint.get()));
     }

@@ -1,19 +1,20 @@
 package com.beiwu.forgottenrelicsplus.utils;
 
+import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class MirrorLocationData {
     private MirrorLocationData() {}
 
     public static boolean isValid(CompoundTag tag) {
-        return tag.contains("IStoredX", Tag.TAG_INT)
-                && tag.contains("IStoredY", Tag.TAG_INT)
-                && tag.contains("IStoredZ", Tag.TAG_INT)
-                && (!tag.contains("IDimensionID")
-                        || tag.contains("IDimensionID", Tag.TAG_STRING)
-                                && ResourceLocation.tryParse(tag.getString("IDimensionID")) != null);
+        if (tag.getInt("IStoredX").isEmpty()
+                || tag.getInt("IStoredY").isEmpty()
+                || tag.getInt("IStoredZ").isEmpty()) {
+            return false;
+        }
+        Optional<String> dimension = tag.getString("IDimensionID");
+        return dimension.isEmpty() || Identifier.tryParse(dimension.get()) != null;
     }
 
     public static void clear(CompoundTag tag) {

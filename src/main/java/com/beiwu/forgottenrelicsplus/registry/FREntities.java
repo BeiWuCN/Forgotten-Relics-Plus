@@ -12,6 +12,8 @@ import com.beiwu.forgottenrelicsplus.entity.EntitySoulEnergy;
 import com.beiwu.forgottenrelicsplus.entity.EntityThunderpealOrb;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -91,7 +93,9 @@ public final class FREntities {
 
     private static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> register(
             String name, Supplier<EntityType.Builder<T>> builder) {
-        return ENTITIES.register(name, () -> builder.get().build(name));
+        return ENTITIES.register(name,
+                () -> builder.get().build(ResourceKey.create(Registries.ENTITY_TYPE,
+                        Identifier.fromNamespaceAndPath(ForgottenRelics.MOD_ID, name))));
     }
 
     public static void register(IEventBus modBus) {

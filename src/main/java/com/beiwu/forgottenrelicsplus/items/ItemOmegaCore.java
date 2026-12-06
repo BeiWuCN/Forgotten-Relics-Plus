@@ -1,5 +1,9 @@
 package com.beiwu.forgottenrelicsplus.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+
+import net.minecraft.server.level.ServerLevel;
+
 import com.beiwu.forgottenrelicsplus.api.DeathPreventionBehaviour;
 import com.beiwu.forgottenrelicsplus.api.FRRechargable;
 import com.beiwu.forgottenrelicsplus.config.FRConfig;
@@ -11,6 +15,7 @@ import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
 import com.leclowndu93150.thaumaturge.content.wands.ItemWand;
 import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import java.util.ArrayList;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -18,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -31,7 +37,7 @@ public class ItemOmegaCore extends FRItem implements DeathPreventionBehaviour {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
         if (level.isClientSide() || !(entity instanceof Player player)) {
             return;
         }
@@ -45,7 +51,7 @@ public class ItemOmegaCore extends FRItem implements DeathPreventionBehaviour {
             for (ResourceKey<IAspect> aspect : TTAspects.PRIMALS) {
                 ItemStack wand = findWandWithRoom(player, aspect);
                 if (wand != null) {
-                    WandVisHelper.addVis(wand, aspect, amount, true);
+                    WandVisHelper.topUp(wand, aspect, amount, true);
                 }
             }
         }
@@ -53,7 +59,7 @@ public class ItemOmegaCore extends FRItem implements DeathPreventionBehaviour {
         if (recharge > 0) {
             FRCarriedItems.forEach(player, carried -> {
                 if (carried.getItem() instanceof FRRechargable && !(carried.getItem() == this)) {
-                    RechargeAccess.addVis(carried, recharge);
+                    RechargeAccess.rechargeItemBlindly(carried, null, recharge);
                 }
             });
         }
@@ -67,7 +73,7 @@ public class ItemOmegaCore extends FRItem implements DeathPreventionBehaviour {
             if (candidate.isEmpty() || !(candidate.getItem() instanceof ItemWand)) {
                 continue;
             }
-            if (WandVisHelper.getVis(candidate, aspect) < WandVisHelper.getMaxVis(candidate)) {
+            if (WandVisHelper.storedIn(candidate, aspect) < WandVisHelper.capacityOf(candidate)) {
                 candidates.add(candidate);
             }
         }
@@ -93,11 +99,10 @@ public class ItemOmegaCore extends FRItem implements DeathPreventionBehaviour {
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.OmegaCore1.lore"));
-        tooltip.add(Component.translatable("item.OmegaCore2.lore"));
-        tooltip.add(Component.translatable("item.OmegaCore3.lore"));
-        tooltip.add(Component.translatable("item.OmegaCore4.lore"));
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("item.OmegaCore1.lore"));
+        tooltip.accept(Component.translatable("item.OmegaCore2.lore"));
+        tooltip.accept(Component.translatable("item.OmegaCore3.lore"));
+        tooltip.accept(Component.translatable("item.OmegaCore4.lore"));
     }
 }

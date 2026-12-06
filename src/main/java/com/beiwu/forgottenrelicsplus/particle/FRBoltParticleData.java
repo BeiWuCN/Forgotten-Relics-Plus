@@ -106,7 +106,7 @@ public record FRBoltParticleData(Vec3 from, Vec3 to, float width, int count, int
         for (ServerPlayer player : players) {
             if (player.position().distanceToSqr(from) <= BROADCAST_RADIUS * BROADCAST_RADIUS) {
 
-                level.sendParticles(player, data, true, from.x, from.y, from.z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
+                level.sendParticles(player, data, true, true, from.x, from.y, from.z, 0, 0.0D, 0.0D, 0.0D, 0.0D);
             }
         }
     }

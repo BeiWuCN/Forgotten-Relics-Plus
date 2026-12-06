@@ -1,6 +1,8 @@
 package com.beiwu.forgottenrelicsplus.mixin;
 
 import com.beiwu.forgottenrelicsplus.utils.OmegaCoreProtection;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
@@ -20,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class OmegaEffectMixin {
     @Shadow @Final private Map<Holder<MobEffect>, MobEffectInstance> activeEffects;
-    @Shadow protected abstract void onEffectRemoved(MobEffectInstance effect);
+    @Shadow protected abstract void onEffectsRemoved(Collection<MobEffectInstance> effects);
 
     @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z",
             at = @At("HEAD"), cancellable = true)
@@ -54,7 +56,7 @@ public abstract class OmegaEffectMixin {
                 carried = true;
             }
             effects.remove();
-            onEffectRemoved(effect);
+            onEffectsRemoved(List.of(effect));
         }
     }
 }

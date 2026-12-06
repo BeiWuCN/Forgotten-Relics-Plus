@@ -1,5 +1,31 @@
 # 更新日志
 
+## 2.0.0 — 2026-12-06
+
+### English
+
+- Port to **Minecraft 26.1.2** on NeoForge 26.1.2.130, built and run on Java 25.
+- Botania support on this line targets **Botania Revived 26.1.2 3.0.1**. There is no 457-SNAPSHOT build for 26.1.2, so the legacy adapter is removed rather than kept optional.
+- Thaumaturge requirement is **1.1.0**; relic vis, charge and aura calls moved to that release's `WandVisHelper` and `RechargeAccess` surface.
+- Relics, research, recipes, data components and saved data follow the 26.1.2 codec split: `ValueInput`/`ValueOutput`, `ItemStack.CODEC`, `Optional` returning `CompoundTag` getters, and the oblivion stone recipe as a plain `CustomRecipe` instance.
+- Entity rendering uses the extract/submit pipeline. Babylon weapons, orbs and the terror crown render through `SubmitNodeCollector`, and the crown is worn as a humanoid equipment asset instead of an armor layer.
+- The Chain Lightning relic no longer has a custom particle render type. Its bolts are drawn in a render stage on a translucent-emissive layer, so the blending is brighter and unaffected by world light; lifetime, width and endpoint tracking are unchanged.
+- Homing projectiles are interpolated by vanilla projectile motion instead of a custom `lerpTo`, so motion between server updates is slightly less smooth than on 1.21.1.
+
+**Installation:** Install Botania Revived 26.1.2 3.0.1. Botania 457-SNAPSHOT does not exist on this version.
+
+### 简体中文
+
+- 移植到 **Minecraft 26.1.2** / NeoForge 26.1.2.130，构建与运行使用 Java 25。
+- 本条线只支持 **Botania Revived 26.1.2 3.0.1**；26.1.2 没有 457-SNAPSHOT 构建，因此旧的适配分支被移除，而不是保留为可选。
+- Thaumaturge 要求 **1.1.0**，遗物取用魔素、充能与灵力抽取的调用迁移到该版本的 `WandVisHelper` 与 `RechargeAccess` 接口。
+- 遗物、研究、配方、数据组件与存档跟随 26.1.2 的编解码拆分：`ValueInput`/`ValueOutput`、`ItemStack.CODEC`、`CompoundTag` 读取返回 `Optional`，湮灭石配方改为无参 `CustomRecipe` 实例。
+- 实体渲染改用 extract/submit 管线，巴比伦武器、法球与恐惧王冠改由 `SubmitNodeCollector` 提交，王冠作为人形装备贴图资产佩戴，不再走护甲层渲染。
+- 连锁闪电遗物不再使用自定义粒子渲染类型，闪电改在渲染阶段以半透明发光图层绘制，观感更亮且不受世界光照影响；存续时间、宽度与端点跟随逻辑保持不变。
+- 归航弹体改由原版抛射物运动插值，去掉自定义 `lerpTo`，两次服务端更新之间的位移比 1.21.1 略硬。
+
+**安装说明：** 安装 Botania Revived 26.1.2 3.0.1；该版本没有 Botania 457-SNAPSHOT。
+
 ## 1.8.3 — 2026-12-06
 
 ### English

@@ -41,7 +41,6 @@ public final class ForgottenRelics {
         FRItems.register(modBus);
         FRConditions.register(modBus);
         FREntities.register(modBus);
-        FRArmorMaterials.register(modBus);
         FRDataComponents.register(modBus);
 
         FRParticleTypes.register(modBus);
@@ -63,7 +62,7 @@ public final class ForgottenRelics {
         for (var registered : FRItems.ITEMS.getEntries()) {
             var item = registered.get();
             if (item instanceof FRRechargable rechargeable) {
-                int capacity = rechargeable.getMaxCharge(new ItemStack(item), null);
+                int capacity = rechargeable.getMaxCharge(ItemStack.EMPTY, null);
                 event.modify(
                         item,
                         builder -> builder.set(

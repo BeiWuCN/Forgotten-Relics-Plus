@@ -10,6 +10,7 @@ import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.content.wands.ItemWand;
 import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import java.util.ArrayList;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,13 +20,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -45,9 +47,9 @@ public class ItemDevourerOfTheVoid extends FRItem implements IWarpingGear {
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
 
-        return UseAnim.BOW;
+        return ItemUseAnimation.BOW;
     }
 
     @Override
@@ -57,12 +59,12 @@ public class ItemDevourerOfTheVoid extends FRItem implements IWarpingGear {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         BlockPos target = findObelisk(level, player);
         if (target == null) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
 
         if (!level.isClientSide()) {
@@ -71,7 +73,7 @@ public class ItemDevourerOfTheVoid extends FRItem implements IWarpingGear {
         }
 
         player.startUsingItem(hand);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -95,7 +97,7 @@ public class ItemDevourerOfTheVoid extends FRItem implements IWarpingGear {
             return;
         }
 
-        if (level.random.nextFloat() <= ARC_LIGHTNING_CHANCE) {
+        if (level.getRandom().nextFloat() <= ARC_LIGHTNING_CHANCE) {
             randomArc(server, target);
         }
 
@@ -146,7 +148,7 @@ public class ItemDevourerOfTheVoid extends FRItem implements IWarpingGear {
         }
         double mult = FRConfig.DEVOURER_OF_THE_VOID_VIS_MULT.get();
         int amount = (int) ((5.0D + player.getRandom().nextDouble() * 15.0D) * 1.5D * mult);
-        WandVisHelper.addVis(wand, aspect, amount, true);
+        WandVisHelper.topUp(wand, aspect, amount, true);
     }
 
     private static ItemStack findWandWithRoom(Player player, ResourceKey<IAspect> aspect) {
@@ -157,7 +159,7 @@ public class ItemDevourerOfTheVoid extends FRItem implements IWarpingGear {
             if (candidate.isEmpty() || !(candidate.getItem() instanceof ItemWand)) {
                 continue;
             }
-            if (WandVisHelper.getVis(candidate, aspect) < WandVisHelper.getMaxVis(candidate)) {
+            if (WandVisHelper.storedIn(candidate, aspect) < WandVisHelper.capacityOf(candidate)) {
                 candidates.add(candidate);
             }
         }
@@ -178,11 +180,11 @@ public class ItemDevourerOfTheVoid extends FRItem implements IWarpingGear {
     private static void randomArc(ServerLevel level, BlockPos pos) {
         double x = pos.getX() + 0.5D;
         double z = pos.getZ() + 0.5D;
-        Vec3 from = new Vec3(x, pos.getY() + 2.5D + (level.random.nextDouble() - 0.5D) * 2.0D, z);
+        Vec3 from = new Vec3(x, pos.getY() + 2.5D + (level.getRandom().nextDouble() - 0.5D) * 2.0D, z);
         Vec3 to = new Vec3(
-                x + (level.random.nextDouble() - 0.5D) * 4.0D,
-                pos.getY() + 2.5D + (level.random.nextDouble() - 0.5D) * 4.0D,
-                z + (level.random.nextDouble() - 0.5D) * 4.0D);
+                x + (level.getRandom().nextDouble() - 0.5D) * 4.0D,
+                pos.getY() + 2.5D + (level.getRandom().nextDouble() - 0.5D) * 4.0D,
+                z + (level.getRandom().nextDouble() - 0.5D) * 4.0D);
         FRBoltParticleData.broadcast(
                 level,
                 from,
@@ -199,11 +201,11 @@ public class ItemDevourerOfTheVoid extends FRItem implements IWarpingGear {
             level.addParticle(
                     ParticleTypes.PORTAL,
                     pos.getX() + 0.5D,
-                    pos.getY() + 2.5D + (level.random.nextDouble() - 0.5D) * 2.0D,
+                    pos.getY() + 2.5D + (level.getRandom().nextDouble() - 0.5D) * 2.0D,
                     pos.getZ() + 0.5D,
-                    (level.random.nextDouble() - 0.5D) * 3.0D,
-                    (level.random.nextDouble() - 0.5D) * 0.3D,
-                    (level.random.nextDouble() - 0.5D) * 3.0D);
+                    (level.getRandom().nextDouble() - 0.5D) * 3.0D,
+                    (level.getRandom().nextDouble() - 0.5D) * 0.3D,
+                    (level.getRandom().nextDouble() - 0.5D) * 3.0D);
         }
     }
 
@@ -239,14 +241,13 @@ public class ItemDevourerOfTheVoid extends FRItem implements IWarpingGear {
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 
-        tooltip.add(Component.translatable("item.ItemDevourerOfTheVoid1.lore"));
-        tooltip.add(Component.translatable("item.ItemDevourerOfTheVoid2.lore", (int)
+        tooltip.accept(Component.translatable("item.ItemDevourerOfTheVoid1.lore"));
+        tooltip.accept(Component.translatable("item.ItemDevourerOfTheVoid2.lore", (int)
                 FRConfig.DEVOURER_OF_THE_VOID_RANGE.get().doubleValue()));
-        tooltip.add(Component.translatable("item.ItemDevourerOfTheVoid3.lore"));
-        tooltip.add(Component.translatable("item.ItemDevourerOfTheVoid4.lore"));
-        tooltip.add(Component.translatable("item.ItemDevourerOfTheVoid5.lore"));
+        tooltip.accept(Component.translatable("item.ItemDevourerOfTheVoid3.lore"));
+        tooltip.accept(Component.translatable("item.ItemDevourerOfTheVoid4.lore"));
+        tooltip.accept(Component.translatable("item.ItemDevourerOfTheVoid5.lore"));
     }
 }

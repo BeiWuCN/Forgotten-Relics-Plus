@@ -12,7 +12,7 @@ import velrondevs.botania.common.block.flower.functional.HeiseiDreamBlockEntity;
 import velrondevs.botania.api.mana.ManaItemHandler;
 import velrondevs.botania.registry.BotaniaItems;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
 
@@ -112,13 +112,13 @@ final class RevivedBotaniaBackend implements BotaniaCompat.Backend {
     }
 
     private static void alias(String legacyName, String revivedName) {
-        var id = ResourceLocation.fromNamespaceAndPath("botania", revivedName);
+        var id = Identifier.fromNamespaceAndPath("botania", revivedName);
         alias(legacyName, BuiltInRegistries.ITEM.getOptional(id)
                 .orElseThrow(() -> new IllegalStateException("Missing Botania Revived item: " + id)));
     }
 
     private static void alias(String legacyName, Item item) {
-        var legacyId = ResourceLocation.fromNamespaceAndPath("botania", legacyName);
+        var legacyId = Identifier.fromNamespaceAndPath("botania", legacyName);
         var registry = BuiltInRegistries.ITEM;
         if (!registry.containsKey(legacyId)) {
             registry.addAlias(legacyId, registry.getKey(item));

@@ -7,18 +7,20 @@ import com.beiwu.forgottenrelicsplus.entity.EntityRageousMissile;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import com.beiwu.forgottenrelicsplus.compat.botania.BotaniaCompat;
 
@@ -57,9 +59,9 @@ public class ItemNuclearFury extends FRItem implements FRRechargable, IWarpingGe
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
 
-        return UseAnim.BOW;
+        return ItemUseAnimation.BOW;
     }
 
     @Override
@@ -68,11 +70,11 @@ public class ItemNuclearFury extends FRItem implements FRRechargable, IWarpingGe
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         player.startUsingItem(hand);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -92,7 +94,7 @@ public class ItemNuclearFury extends FRItem implements FRRechargable, IWarpingGe
 
         if (elapsed > 0
                 && elapsed % VIS_INTERVAL == SHOT_INTERVAL
-                && !RechargeAccess.spendVis(stack, getVisCostPerSecond())) {
+                && !RechargeAccess.consumeCharge(stack, null, getVisCostPerSecond())) {
             player.stopUsingItem();
             return;
         }
@@ -103,10 +105,10 @@ public class ItemNuclearFury extends FRItem implements FRRechargable, IWarpingGe
     }
 
     private static void fire(Level level, Player player) {
-        double x = player.getX() + (level.random.nextDouble() - 0.5D) * HORIZONTAL_SPREAD;
+        double x = player.getX() + (level.getRandom().nextDouble() - 0.5D) * HORIZONTAL_SPREAD;
 
-        double y = player.getY() + VERTICAL_OFFSET + (level.random.nextDouble() - VERTICAL_SPREAD);
-        double z = player.getZ() + (level.random.nextDouble() - 0.5D) * HORIZONTAL_SPREAD;
+        double y = player.getY() + VERTICAL_OFFSET + (level.getRandom().nextDouble() - VERTICAL_SPREAD);
+        double z = player.getZ() + (level.getRandom().nextDouble() - 0.5D) * HORIZONTAL_SPREAD;
 
         EntityRageousMissile missile = new EntityRageousMissile(level, player, false);
         missile.setPos(x, y, z);
@@ -120,7 +122,7 @@ public class ItemNuclearFury extends FRItem implements FRRechargable, IWarpingGe
                     BotaniaCompat.backend().missile(),
                     SoundSource.PLAYERS,
                     0.6F,
-                    0.8F + level.random.nextFloat() * 0.2F);
+                    0.8F + level.getRandom().nextFloat() * 0.2F);
 
             server.sendParticles(ParticleTypes.WITCH, x, y, z, 8, 0.15D, 0.15D, 0.15D, 0.02D);
 
@@ -131,15 +133,14 @@ public class ItemNuclearFury extends FRItem implements FRRechargable, IWarpingGe
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 
-        tooltip.add(Component.translatable("item.NuclearFury1.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.NuclearFury2.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.NuclearFury1.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.NuclearFury2.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
 
-        tooltip.add(Component.translatable(
+        tooltip.accept(Component.translatable(
                 "item.NuclearFury3.lore",
                 (int) FRConfig.NUCLEAR_FURY_DAMAGE_MIN.get().doubleValue(),
                 (int) FRConfig.NUCLEAR_FURY_DAMAGE_MAX.get().doubleValue()));

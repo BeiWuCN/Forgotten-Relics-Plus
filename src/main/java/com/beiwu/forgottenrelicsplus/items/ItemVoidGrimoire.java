@@ -9,8 +9,10 @@ import com.beiwu.forgottenrelicsplus.utils.CooldownHelper;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
+import java.util.function.Consumer;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -20,15 +22,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -73,9 +76,9 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
 
-        return UseAnim.BOW;
+        return ItemUseAnimation.BOW;
     }
 
     @Override
@@ -85,11 +88,11 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (!level.isClientSide() && CooldownHelper.isOnCooldown(player)) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         LivingEntity target = findPointedEntity(level, player);
@@ -98,7 +101,7 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
             if (!level.isClientSide()) {
                 stack.remove(FRDataComponents.VOID_GRIMOIRE_TARGET.get());
             }
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
 
         if (!level.isClientSide()) {
@@ -106,7 +109,7 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
         }
 
         player.startUsingItem(hand);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -127,7 +130,7 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
 
         int duration = getUseDuration(stack, player);
         int elapsed = duration - remainingUseDuration;
-        if (elapsed % VIS_INTERVAL == 0 && !RechargeAccess.spendVis(stack, getVisCostPerSecond())) {
+        if (elapsed % VIS_INTERVAL == 0 && !RechargeAccess.consumeCharge(stack, null, getVisCostPerSecond())) {
             stack.remove(FRDataComponents.VOID_GRIMOIRE_TARGET.get());
             player.stopUsingItem();
             return;
@@ -149,7 +152,7 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
         target.resetFallDistance();
 
         target.addEffect(
-                new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOWNESS_DURATION, SLOWNESS_AMPLIFIER, true, true));
+                new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS_DURATION, SLOWNESS_AMPLIFIER, true, true));
 
         Vec3 motion = target.getDeltaMovement();
         target.setDeltaMovement(motion.x, ASCEND_MOTION, motion.z);
@@ -181,7 +184,7 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
                 SoundEvents.FIRE_EXTINGUISH,
                 SoundSource.PLAYERS,
                 4.0F,
-                0.8F + server.random.nextFloat() * 0.2F);
+                0.8F + server.getRandom().nextFloat() * 0.2F);
 
         overthrow(server, target, player);
         stack.remove(FRDataComponents.VOID_GRIMOIRE_TARGET.get());
@@ -190,21 +193,23 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeCharged) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeCharged) {
 
         if (!level.isClientSide()) {
             stack.remove(FRDataComponents.VOID_GRIMOIRE_TARGET.get());
         }
+        return true;
     }
 
     private static void overthrow(ServerLevel level, LivingEntity target, Player caster) {
-        double x = (level.random.nextDouble() - 0.5D) * VOID_SPREAD;
-        double z = (level.random.nextDouble() - 0.5D) * VOID_SPREAD;
-        double y = ABYSS_Y + (level.random.nextDouble() - 0.5D) * VOID_SPREAD;
+        double x = (level.getRandom().nextDouble() - 0.5D) * VOID_SPREAD;
+        double z = (level.getRandom().nextDouble() - 0.5D) * VOID_SPREAD;
+        double y = ABYSS_Y + (level.getRandom().nextDouble() - 0.5D) * VOID_SPREAD;
 
         if (target instanceof ServerPlayer serverPlayer) {
 
-            serverPlayer.teleportTo(level, x, y, z, serverPlayer.getYRot(), serverPlayer.getXRot());
+            serverPlayer.teleportTo(
+                    level, x, y, z, Set.of(), serverPlayer.getYRot(), serverPlayer.getXRot(), false);
             broadcastOverthrow(caster, serverPlayer);
             return;
         }
@@ -214,7 +219,9 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
     }
 
     private static void broadcastOverthrow(Player caster, ServerPlayer victim) {
-        MinecraftServer server = caster.getServer();
+        MinecraftServer server = caster.level() instanceof ServerLevel serverLevel
+                ? serverLevel.getServer()
+                : null;
         if (server == null) {
             return;
         }
@@ -232,18 +239,18 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
     private static void channelingParticles(Level level, Vec3 center) {
 
         for (int i = 0; i < 8; i++) {
-            double px = center.x + (level.random.nextDouble() - 0.5D) * 12.0D;
-            double py = center.y + (level.random.nextDouble() - 0.5D) * 12.0D;
-            double pz = center.z + (level.random.nextDouble() - 0.5D) * 12.0D;
+            double px = center.x + (level.getRandom().nextDouble() - 0.5D) * 12.0D;
+            double py = center.y + (level.getRandom().nextDouble() - 0.5D) * 12.0D;
+            double pz = center.z + (level.getRandom().nextDouble() - 0.5D) * 12.0D;
             FRParticles.wisp(
                     level,
                     px,
                     py,
                     pz,
-                    0.2F + level.random.nextFloat() * 0.3F,
+                    0.2F + level.getRandom().nextFloat() * 0.3F,
                     0.0F,
-                    0.5F + level.random.nextFloat() * 0.2F,
-                    0.2F + level.random.nextFloat() * 0.2F,
+                    0.5F + level.getRandom().nextFloat() * 0.2F,
+                    0.2F + level.getRandom().nextFloat() * 0.2F,
                     (center.x - px) * 0.08D,
                     (center.y - py) * 0.08D,
                     (center.z - pz) * 0.08D,
@@ -255,9 +262,9 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
                     center.x,
                     center.y,
                     center.z,
-                    (level.random.nextDouble() - 0.5D) * 8.0D,
-                    (level.random.nextDouble() - 0.5D) * 8.0D,
-                    (level.random.nextDouble() - 0.5D) * 8.0D);
+                    (level.getRandom().nextDouble() - 0.5D) * 8.0D,
+                    (level.getRandom().nextDouble() - 0.5D) * 8.0D,
+                    (level.getRandom().nextDouble() - 0.5D) * 8.0D);
         }
     }
 
@@ -267,10 +274,10 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
                 center.x,
                 center.y,
                 center.z,
-                0.2F + level.random.nextFloat() * 0.3F,
+                0.2F + level.getRandom().nextFloat() * 0.3F,
                 0.0F,
-                0.5F + level.random.nextFloat() * 0.2F,
-                0.4F + level.random.nextFloat() * 0.4F,
+                0.5F + level.getRandom().nextFloat() * 0.2F,
+                0.4F + level.getRandom().nextFloat() * 0.4F,
                 1.0F,
                 129,
                 0.0D,
@@ -285,8 +292,8 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
                 center.y,
                 center.z,
                 0.0F,
-                (float) (0.8D + level.random.nextDouble() * 0.2D),
-                (float) (0.4D + level.random.nextDouble() * 0.6D),
+                (float) (0.8D + level.getRandom().nextDouble() * 0.2D),
+                (float) (0.4D + level.getRandom().nextDouble() * 0.6D),
                 2.0F,
                 1.0F,
                 1,
@@ -331,16 +338,15 @@ public class ItemVoidGrimoire extends FRItem implements FRRechargable, IWarpingG
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 
-        tooltip.add(Component.translatable("item.ItemVoidGrimoire1.lore"));
-        tooltip.add(Component.translatable("item.ItemVoidGrimoire2.lore"));
-        tooltip.add(Component.translatable("item.ItemVoidGrimoire3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemVoidGrimoire4.lore"));
-        tooltip.add(Component.translatable("item.ItemVoidGrimoire5.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.ItemVoidGrimoire6.lore"));
+        tooltip.accept(Component.translatable("item.ItemVoidGrimoire1.lore"));
+        tooltip.accept(Component.translatable("item.ItemVoidGrimoire2.lore"));
+        tooltip.accept(Component.translatable("item.ItemVoidGrimoire3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemVoidGrimoire4.lore"));
+        tooltip.accept(Component.translatable("item.ItemVoidGrimoire5.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.ItemVoidGrimoire6.lore"));
     }
 }

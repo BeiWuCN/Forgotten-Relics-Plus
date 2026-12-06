@@ -21,7 +21,7 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
@@ -44,14 +44,14 @@ public final class FRResearchNoteValidation implements DataProvider {
                 require(
                         RechargeAccess.profile(stack).capacity() == capacity,
                         "Incorrect capacity: " + registered.getId());
-                require(RechargeAccess.storedVis(stack) == 0, "New item already charged: " + registered.getId());
-                RechargeAccess.addVis(stack, capacity + 1);
-                require(RechargeAccess.storedVis(stack) == capacity, "Charge exceeds capacity: " + registered.getId());
+                require(RechargeAccess.getCharge(stack) == 0, "New item already charged: " + registered.getId());
+                RechargeAccess.rechargeItemBlindly(stack, null, capacity + 1);
+                require(RechargeAccess.getCharge(stack) == capacity, "Charge exceeds capacity: " + registered.getId());
                 require(
-                        RechargeAccess.spendVis(stack, capacity),
+                        RechargeAccess.consumeCharge(stack, null, capacity),
                         "Cannot spend charge: " + registered.getId());
                 require(
-                        !RechargeAccess.spendVis(stack, 1),
+                        !RechargeAccess.consumeCharge(stack, null, 1),
                         "Empty item spends charge: " + registered.getId());
                 rechargeableItems++;
             }
@@ -64,12 +64,12 @@ public final class FRResearchNoteValidation implements DataProvider {
             var entries = provider.lookupOrThrow(IResearchEntry.REGISTRY_KEY);
             int[] checked = {0};
             entries.listElements()
-                    .filter(holder -> holder.key().location().getNamespace().equals(ForgottenRelics.MOD_ID))
+                    .filter(holder -> holder.key().identifier().getNamespace().equals(ForgottenRelics.MOD_ID))
                     .forEach(holder -> {
                         IResearchEntry entry = holder.value();
                         if (entry.stages().stream()
                                 .noneMatch(stage -> !stage.recipes().isEmpty())) return;
-                        ResourceLocation id = holder.key().location();
+                        Identifier id = holder.key().identifier();
                         require(entry.complexity() >= 2 && entry.complexity() <= 8, "Invalid note complexity: " + id);
                         require(!entry.noteAspects().isEmpty(), "Missing note anchors: " + id);
                         require(entry.stages().getFirst().recipes().isEmpty(), "Recipe revealed before note: " + id);
@@ -79,7 +79,7 @@ public final class FRResearchNoteValidation implements DataProvider {
                         require(ResearchNotes.theoryRowsBefore(entry, 1) == 1, "Invalid recipe-page gate: " + id);
                         if (entry.complexity() == 8) {
                             ResearchNoteData upstream = NoteGenerator.generate(
-                                    ResourceLocation.fromNamespaceAndPath("thaumaturge", "validation"),
+                                    Identifier.fromNamespaceAndPath("thaumaturge", "validation"),
                                     0,
                                     entry.noteAspects(),
                                     8,

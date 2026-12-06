@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = TaintEnvironmentClientEvents.class, remap = false)
 public abstract class OmegaTaintFogMixin {
-    @Inject(method = "onFog", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "onRenderFog", at = @At("HEAD"), cancellable = true)
     private static void forgottenRelicsPlus$disableTaintFog(ViewportEvent.RenderFog event, CallbackInfo callback) {
         if (OmegaCoreProtection.isCarriedBy(Minecraft.getInstance().player)) {
             callback.cancel();

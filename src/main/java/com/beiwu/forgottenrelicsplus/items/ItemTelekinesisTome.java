@@ -14,6 +14,7 @@ import com.beiwu.forgottenrelicsplus.utils.TelekinesisTargeting;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
 import com.leclowndu93150.thaumaturge.content.entity.boss.EntityThaumaturgeBoss;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -21,15 +22,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
@@ -81,9 +83,9 @@ public class ItemTelekinesisTome extends FRItem implements FRRechargable, IWarpi
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
 
-        return UseAnim.BOW;
+        return ItemUseAnimation.BOW;
     }
 
     @Override
@@ -92,10 +94,10 @@ public class ItemTelekinesisTome extends FRItem implements FRRechargable, IWarpi
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
 
         player.startUsingItem(hand);
-        return InteractionResultHolder.success(player.getItemInHand(hand));
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -189,15 +191,15 @@ public class ItemTelekinesisTome extends FRItem implements FRRechargable, IWarpi
             return;
         }
 
-        if (elapsed % VIS_INTERVAL == 0 && !RechargeAccess.spendVis(stack, getControlVisCost())) {
+        if (elapsed % VIS_INTERVAL == 0 && !RechargeAccess.consumeCharge(stack, null, getControlVisCost())) {
             player.stopUsingItem();
             return;
         }
 
         target.resetFallDistance();
 
-        if (target.getEffect(MobEffects.MOVEMENT_SLOWDOWN) == null) {
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2, 3, true, true));
+        if (target.getEffect(MobEffects.SLOWNESS) == null) {
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 2, 3, true, true));
         }
 
         Vec3 look = player.getLookAngle();
@@ -272,10 +274,10 @@ public class ItemTelekinesisTome extends FRItem implements FRRechargable, IWarpi
                 center.x,
                 center.y,
                 center.z,
-                0.2F + level.random.nextFloat() * 0.3F,
+                0.2F + level.getRandom().nextFloat() * 0.3F,
                 0.0F,
-                0.5F + level.random.nextFloat() * 0.2F,
-                0.2F + level.random.nextFloat() * 0.1F,
+                0.5F + level.getRandom().nextFloat() * 0.2F,
+                0.2F + level.getRandom().nextFloat() * 0.1F,
                 1.0F,
                 2,
                 0.0D,
@@ -294,7 +296,7 @@ public class ItemTelekinesisTome extends FRItem implements FRRechargable, IWarpi
         Vec3 moveVector = player.getLookAngle().normalize();
 
         double distance = player.distanceTo(target);
-        if (distance <= LIGHTNING_RANGE && RechargeAccess.spendVis(stack, getLightningVisCost())) {
+        if (distance <= LIGHTNING_RANGE && RechargeAccess.consumeCharge(stack, null, getLightningVisCost())) {
             if (level instanceof ServerLevel server) {
 
                 double width = 0.225D + player.distanceToSqr(target) / 2000.0D;
@@ -321,10 +323,10 @@ public class ItemTelekinesisTome extends FRItem implements FRRechargable, IWarpi
             double min = FRConfig.TOME_OF_PREDESTINY_DAMAGE_MIN.get();
             double max = FRConfig.TOME_OF_PREDESTINY_DAMAGE_MAX.get();
             target.hurt(FRDamageTypes.source(level, FRDamageTypes.TRUE_LIGHTNING, player), (float)
-                    (min + level.random.nextDouble() * (max - min)));
+                    (min + level.getRandom().nextDouble() * (max - min)));
         }
 
-        if (player.isShiftKeyDown() && RechargeAccess.spendVis(stack, getShoveVisCost())) {
+        if (player.isShiftKeyDown() && RechargeAccess.consumeCharge(stack, null, getShoveVisCost())) {
 
             target.setDeltaMovement(moveVector.x * 3.0D, moveVector.y * 1.5D, moveVector.z * 3.0D);
             target.hurtMarked = true;
@@ -342,25 +344,24 @@ public class ItemTelekinesisTome extends FRItem implements FRRechargable, IWarpi
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 
-        tooltip.add(Component.translatable("item.PredestinyTome1.lore"));
-        tooltip.add(Component.translatable("item.PredestinyTome2.lore"));
-        tooltip.add(Component.translatable("item.PredestinyTome3.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.PredestinyTome4.lore"));
-        tooltip.add(Component.translatable("item.PredestinyTome5.lore"));
-        tooltip.add(Component.translatable("item.PredestinyTome6.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.PredestinyTome7.lore"));
-        tooltip.add(Component.translatable("item.PredestinyTome8.lore"));
-        tooltip.add(Component.translatable("item.PredestinyTome9.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.PredestinyTome10.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome1.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome2.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome3.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome4.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome5.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome6.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome7.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome8.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome9.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.PredestinyTome10.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
 
-        tooltip.add(Component.translatable("item.PredestinyTome11_1.lore")
+        tooltip.accept(Component.translatable("item.PredestinyTome11_1.lore")
                 .append(Component.literal(" "
                         + (int) FRConfig.TOME_OF_PREDESTINY_DAMAGE_MIN.get().doubleValue() + "-"
                         + (int) FRConfig.TOME_OF_PREDESTINY_DAMAGE_MAX.get().doubleValue() + " "))

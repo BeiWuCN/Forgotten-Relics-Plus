@@ -7,16 +7,18 @@ import com.beiwu.forgottenrelicsplus.registry.FRSounds;
 import com.beiwu.forgottenrelicsplus.utils.SoundHelper;
 import com.leclowndu93150.thaumaturge.api.items.IWarpingGear;
 import com.leclowndu93150.thaumaturge.api.items.RechargeAccess;
+import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -56,9 +58,9 @@ public class ItemLunarFlares extends FRItem implements FRRechargable, IWarpingGe
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
 
-        return UseAnim.BOW;
+        return ItemUseAnimation.BOW;
     }
 
     @Override
@@ -67,11 +69,11 @@ public class ItemLunarFlares extends FRItem implements FRRechargable, IWarpingGe
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         player.startUsingItem(hand);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -95,7 +97,7 @@ public class ItemLunarFlares extends FRItem implements FRRechargable, IWarpingGe
         if (hit == null) {
             return;
         }
-        if (!RechargeAccess.spendVis(stack, getVisCost())) {
+        if (!RechargeAccess.consumeCharge(stack, null, getVisCost())) {
             return;
         }
         spawnLunarFlare(level, player, hit);
@@ -109,7 +111,7 @@ public class ItemLunarFlares extends FRItem implements FRRechargable, IWarpingGe
                     FRSounds.STARFALL.get(),
                     SoundSource.PLAYERS,
                     2.0F,
-                    1.0F + level.random.nextFloat() * 0.5F);
+                    1.0F + level.getRandom().nextFloat() * 0.5F);
         }
     }
 
@@ -127,28 +129,27 @@ public class ItemLunarFlares extends FRItem implements FRRechargable, IWarpingGe
         int z = hit.getBlockPos().getZ();
 
         EntityLunarFlare flare = new EntityLunarFlare(level, player, x, y, z);
-        double offsetX = (level.random.nextDouble() - 0.5D) * SPREAD;
-        double offsetY = (HEIGHT_BASE + (level.random.nextDouble() - 0.5D) * SPREAD) * 2.0D;
-        double offsetZ = (level.random.nextDouble() - 0.5D) * SPREAD;
+        double offsetX = (level.getRandom().nextDouble() - 0.5D) * SPREAD;
+        double offsetY = (HEIGHT_BASE + (level.getRandom().nextDouble() - 0.5D) * SPREAD) * 2.0D;
+        double offsetZ = (level.getRandom().nextDouble() - 0.5D) * SPREAD;
         flare.setPos(x + 0.5D + offsetX, y + offsetY, z + 0.5D + offsetZ);
         flare.setDeltaMovement(new Vec3(offsetX, offsetY, offsetZ).normalize().scale(-LAUNCH_SPEED));
         level.addFreshEntity(flare);
     }
 
     @Override
-    protected void appendShiftTooltip(
-            ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    protected void appendShiftTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 
-        tooltip.add(Component.translatable("item.LunarFlares1.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
-        tooltip.add(Component.translatable("item.LunarFlares2.lore"));
+        tooltip.accept(Component.translatable("item.LunarFlares1.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.LunarFlares2.lore"));
 
-        tooltip.add(Component.translatable("item.LunarFlares3.lore", (int)
+        tooltip.accept(Component.translatable("item.LunarFlares3.lore", (int)
                 FRConfig.TOME_OF_LUNAR_FLARES_IMPACT_DAMAGE.get().doubleValue()));
-        tooltip.add(Component.translatable("item.LunarFlares35.lore"));
-        tooltip.add(Component.translatable("item.FREmpty.lore"));
+        tooltip.accept(Component.translatable("item.LunarFlares35.lore"));
+        tooltip.accept(Component.translatable("item.FREmpty.lore"));
 
-        tooltip.add(Component.translatable("item.LunarFlares4.lore", (int)
+        tooltip.accept(Component.translatable("item.LunarFlares4.lore", (int)
                 FRConfig.TOME_OF_LUNAR_FLARES_DIRECT_DAMAGE.get().doubleValue()));
     }
 }

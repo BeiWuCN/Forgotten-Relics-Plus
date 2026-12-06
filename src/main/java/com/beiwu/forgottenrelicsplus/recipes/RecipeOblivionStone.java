@@ -5,11 +5,12 @@ import com.beiwu.forgottenrelicsplus.items.ItemOblivionStone;
 import com.beiwu.forgottenrelicsplus.registry.FRDataComponents;
 import com.beiwu.forgottenrelicsplus.registry.FRItems;
 import com.beiwu.forgottenrelicsplus.registry.FRRecipeSerializers;
+import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -17,8 +18,11 @@ import net.minecraft.world.level.Level;
 
 public class RecipeOblivionStone extends CustomRecipe {
 
-    public RecipeOblivionStone(CraftingBookCategory category) {
-        super(category);
+    public static final RecipeOblivionStone INSTANCE = new RecipeOblivionStone();
+    public static final RecipeSerializer<RecipeOblivionStone> SERIALIZER =
+            new RecipeSerializer<>(MapCodec.unit(INSTANCE), StreamCodec.<RegistryFriendlyByteBuf, RecipeOblivionStone>unit(INSTANCE));
+
+    public RecipeOblivionStone() {
     }
 
     @Override
@@ -28,18 +32,12 @@ public class RecipeOblivionStone extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input) {
         return bindingResult(input);
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-
-        return true;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return FRRecipeSerializers.OBLIVION_STONE_BINDING.get();
     }
 
